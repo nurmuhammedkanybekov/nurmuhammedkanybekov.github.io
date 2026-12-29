@@ -124,6 +124,10 @@ const band = Array.from({ length: 5 }, (_, i) => `translate(${30 + i * 60} 40) s
     color: var(--accent);
     pointer-events: none;
   }
+  /* Engraved: the medallion keeps 1px lines at any size. */
+  .ornament-medallion :is(path, circle) {
+    vector-effect: non-scaling-stroke;
+  }
   .ornament-divider {
     display: flex;
     align-items: center;

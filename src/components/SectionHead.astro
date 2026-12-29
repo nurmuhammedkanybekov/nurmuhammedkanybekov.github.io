@@ -1,0 +1,52 @@
+---
+// A section opens the same way every time: a small-caps eyebrow, the title,
+// and a gold rule that runs out to a diamond.
+interface Props {
+  eyebrow: string;
+  title: string;
+  id?: string;
+}
+const { eyebrow, title, id } = Astro.props;
+---
+
+<header class="head reveal">
+  <p class="label label-gold">{eyebrow}</p>
+  <div class="row">
+    <h2 id={id}>{title}</h2>
+    <div class="rule" aria-hidden="true"></div>
+  </div>
+</header>
+
+<style>
+  .head {
+    margin-bottom: clamp(44px, 6vw, 72px);
+  }
+  .head p {
+    margin: 0 0 10px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  h2 {
+    flex: none;
+    max-width: 100%;
+    font-size: clamp(40px, 6vw, 66px);
+  }
+  .rule {
+    flex: 1;
+    min-width: 40px;
+    margin-top: 0.4em;
+  }
+  @media (max-width: 600px) {
+    .row {
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .rule {
+      flex-basis: 100%;
+      margin-top: 4px;
+    }
+  }
+</style>

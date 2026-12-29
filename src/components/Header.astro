@@ -11,329 +11,274 @@ interface Props {
 const { isHome, hasNotes, hasResume } = Astro.props;
 const base = isHome ? '' : '/';
 const links = [
+  { name: 'Work', url: `${base}#work` },
+  { name: 'Experience', url: `${base}#experience` },
   { name: 'About', url: `${base}#about` },
-  { name: 'Experience', url: `${base}#jobs` },
-  { name: 'Work', url: `${base}#projects` },
   ...(hasNotes ? [{ name: 'Notes', url: '/notes/' }] : []),
   { name: 'Contact', url: `${base}#contact` },
 ];
 ---
 
-<header class="site-header" data-header>
-  <nav class="nav" aria-label="Main">
-    <a href="/" class="nav-logo fade-in" aria-label={`${site.name}, home`}>
-      <Logo size={50} />
+<header class="site-header">
+  <div class="bar page">
+    <a href="/" class="brand" aria-label={`${site.name}, home`}>
+      <Logo size={40} />
+      <span class="brand-name label">{site.name}</span>
     </a>
 
-    <div class="nav-links">
-      <ol>
-        {
-          links.map((link, i) => (
-            <li class="fade-in" style={`--d:${(i + 1) * 80}ms`}>
-              <a href={link.url}>{link.name}</a>
-            </li>
-          ))
-        }
-      </ol>
-      <button class="theme-toggle fade-in" style={`--d:${(links.length + 1) * 80}ms`} data-theme-toggle aria-label="Switch color theme">
-        <span class="icon-sun"><Icon name="sun" size={18} /></span>
-        <span class="icon-moon"><Icon name="moon" size={18} /></span>
-      </button>
-      {
-        hasResume && (
-          <a class="btn btn-sm fade-in" style={`--d:${(links.length + 2) * 80}ms`} href={site.resumePath} target="_blank" rel="noopener">
-            Resume
-          </a>
-        )
-      }
-    </div>
-
-    <div class="nav-mobile fade-in">
-      <button class="theme-toggle" data-theme-toggle aria-label="Switch color theme">
-        <span class="icon-sun"><Icon name="sun" size={20} /></span>
-        <span class="icon-moon"><Icon name="moon" size={20} /></span>
-      </button>
-      <button class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" data-menu-button>
-        <span class="hamburger-box"><span class="hamburger-inner"></span></span>
-      </button>
-    </div>
-  </nav>
-
-  <aside id="mobile-menu" class="mobile-menu" aria-hidden="true" data-menu>
-    <nav aria-label="Mobile">
-      <ol>
+    <nav class="nav" aria-label="Main">
+      <ul>
         {
           links.map((link) => (
             <li>
+              <a class="label" href={link.url}>
+                {link.name}
+              </a>
+            </li>
+          ))
+        }
+        {
+          hasResume && (
+            <li>
+              <a class="label label-gold" href={site.resumePath} target="_blank" rel="noopener">
+                Résumé
+              </a>
+            </li>
+          )
+        }
+      </ul>
+      <button class="theme" data-theme-toggle aria-label="Switch between day and night">
+        <span class="sun"><Icon name="sun" size={18} /></span>
+        <span class="moon"><Icon name="moon" size={18} /></span>
+      </button>
+    </nav>
+
+    <div class="nav-mobile">
+      <button class="theme" data-theme-toggle aria-label="Switch between day and night">
+        <span class="sun"><Icon name="sun" size={20} /></span>
+        <span class="moon"><Icon name="moon" size={20} /></span>
+      </button>
+      <button class="menu-button label" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-menu-button>
+        <span class="open">Menu</span><span class="close">Close</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="menu" class="sheet" aria-hidden="true" data-menu>
+    <nav aria-label="Mobile">
+      <ul>
+        {
+          links.map((link, i) => (
+            <li style={`--i:${i}`}>
               <a href={link.url} data-menu-link tabindex="-1">
                 {link.name}
               </a>
             </li>
           ))
         }
-      </ol>
-      {
-        hasResume && (
-          <a class="btn btn-lg" href={site.resumePath} target="_blank" rel="noopener" data-menu-link tabindex="-1">
-            Resume
-          </a>
-        )
-      }
+      </ul>
+      <div class="sheet-foot">
+        <div class="rule"></div>
+        <a class="caps-link" href={`mailto:${site.email}`} data-menu-link tabindex="-1">{site.email}</a>
+        {
+          hasResume && (
+            <a class="caps-link" href={site.resumePath} target="_blank" rel="noopener" data-menu-link tabindex="-1">
+              Résumé
+            </a>
+          )
+        }
+      </div>
     </nav>
-  </aside>
+  </div>
 </header>
 
 <style>
   .site-header {
     position: fixed;
-    top: 0;
-    z-index: 11;
-    width: 100%;
+    inset: 0 0 auto;
+    z-index: 20;
     height: var(--nav-height);
-    padding: 0 50px;
-    display: flex;
-    align-items: center;
-    background-color: color-mix(in srgb, var(--bg) 85%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    transition: var(--transition);
+    transition: background-color 0.4s ease, border-color 0.4s ease;
+    border-bottom: 1px solid transparent;
   }
   :global(html.is-scrolled) .site-header {
-    height: var(--nav-scroll-height);
-    box-shadow: 0 10px 30px -10px var(--shadow);
+    background-color: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom-color: var(--border);
   }
-  :global(html.is-scrolled-down) .site-header {
-    transform: translateY(calc(var(--nav-scroll-height) * -1));
-    box-shadow: none;
+  :global(body.menu-open) .site-header {
+    background-color: var(--bg);
+    border-bottom-color: var(--border);
   }
-  :global(html.is-at-top) .site-header {
-    background-color: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+  .bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
   }
-  @media (max-width: 1080px) {
-    .site-header {
-      padding: 0 40px;
-    }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
   }
-  @media (max-width: 768px) {
-    .site-header {
-      padding: 0 25px;
-    }
+  .brand-name {
+    color: var(--heading);
+    font-size: var(--fz-md);
+    letter-spacing: 0.14em;
   }
-  @media (max-width: 480px) {
-    .site-header {
-      padding: 0 16px;
+  .brand:hover .brand-name {
+    color: var(--accent);
+  }
+  @media (max-width: 1000px) {
+    .brand-name {
+      display: none;
     }
   }
 
   .nav {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    width: 100%;
-    position: relative;
-    z-index: 12;
-    font-family: var(--font-mono);
+    gap: 30px;
   }
-  .nav-logo {
-    display: block;
-    transition: var(--transition);
-  }
-  .nav-logo:hover,
-  .nav-logo:focus-visible {
-    transform: translateY(-2px);
-  }
-
-  .nav-links {
+  .nav ul {
     display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-  .nav-links ol {
-    display: flex;
-    align-items: center;
+    gap: 30px;
     list-style: none;
-    margin: 0;
-    padding: 0;
-    counter-reset: item;
   }
-  .nav-links li {
-    margin: 0 5px;
-    font-size: var(--fz-xs);
-    counter-increment: item;
-  }
-  .nav-links li a {
-    padding: 10px;
+  .nav a {
+    position: relative;
     color: var(--text-strong);
+    font-size: var(--fz-md);
   }
-  .nav-links li a:hover,
-  .nav-links li a:focus-visible {
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    transform: translateX(-50%) rotate(45deg) scale(0);
+    transition: transform 0.3s var(--ease);
+  }
+  .nav a:hover {
     color: var(--accent);
   }
-  .nav-links li a::before {
-    content: '0' counter(item) '.';
-    margin-right: 5px;
-    color: var(--accent);
-    font-size: var(--fz-xxs);
+  .nav a:hover::after {
+    transform: translateX(-50%) rotate(45deg) scale(1);
   }
-  @media (max-width: 768px) {
-    .nav-links {
-      display: none;
-    }
+  .nav .label-gold {
+    color: var(--accent);
   }
 
-  .theme-toggle {
+  .theme {
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
+    width: 36px;
+    height: 36px;
     color: var(--text-strong);
-    transition: var(--transition);
   }
-  .theme-toggle:hover,
-  .theme-toggle:focus-visible {
+  .theme:hover {
     color: var(--accent);
-    background-color: var(--accent-tint);
   }
-  .icon-moon {
+  .theme .moon,
+  :global([data-theme-resolved='light']) .theme .sun {
     display: none;
   }
-  :global(html[data-theme-resolved='light']) .icon-sun {
-    display: none;
-  }
-  :global(html[data-theme-resolved='light']) .icon-moon {
+  :global([data-theme-resolved='light']) .theme .moon {
     display: block;
   }
 
   .nav-mobile {
     display: none;
     align-items: center;
-    gap: 6px;
+    gap: 14px;
   }
-  @media (max-width: 768px) {
+  .menu-button {
+    padding: 8px 0 8px 8px;
+    color: var(--text-strong);
+    font-size: var(--fz-md);
+  }
+  .menu-button .close,
+  :global(body.menu-open) .menu-button .open {
+    display: none;
+  }
+  :global(body.menu-open) .menu-button .close {
+    display: inline;
+  }
+  @media (max-width: 860px) {
+    .nav {
+      display: none;
+    }
     .nav-mobile {
       display: flex;
     }
   }
 
-  .hamburger {
-    position: relative;
-    z-index: 13;
+  /* Phone menu: a full sheet with the sections set large. */
+  .sheet {
+    position: fixed;
+    inset: var(--nav-height) 0 0;
+    z-index: 1;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 15px;
-    margin-right: -15px;
-  }
-  .hamburger-box {
-    display: inline-block;
-    position: relative;
-    width: var(--hamburger-width);
-    height: 24px;
-  }
-  .hamburger-inner,
-  .hamburger-inner::before,
-  .hamburger-inner::after {
-    position: absolute;
-    right: 0;
-    height: 2px;
-    border-radius: 4px;
-    background-color: var(--accent);
-    transition: transform 0.22s cubic-bezier(0.55, 0.055, 0.675, 0.19), width 0.1s ease, top 0.1s ease, bottom 0.1s ease, opacity 0.1s ease;
-  }
-  .hamburger-inner {
-    top: 50%;
-    width: var(--hamburger-width);
-  }
-  .hamburger-inner::before,
-  .hamburger-inner::after {
-    content: '';
-    display: block;
-    left: auto;
-  }
-  .hamburger-inner::before {
-    top: -10px;
-    width: 120%;
-  }
-  .hamburger-inner::after {
-    bottom: -10px;
-    width: 80%;
-  }
-  .hamburger[aria-expanded='true'] .hamburger-inner {
-    transform: rotate(225deg);
-  }
-  .hamburger[aria-expanded='true'] .hamburger-inner::before {
-    top: 0;
-    width: 100%;
+    background: var(--bg);
     opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0s linear 0.35s;
   }
-  .hamburger[aria-expanded='true'] .hamburger-inner::after {
-    bottom: 0;
-    width: 100%;
-    transform: rotate(-90deg);
+  :global(body.menu-open) .sheet {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s ease;
   }
-
-  .mobile-menu {
-    display: none;
-  }
-  @media (max-width: 768px) {
-    .mobile-menu {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      right: 0;
-      z-index: 10;
-      width: min(75vw, 400px);
-      height: 100vh;
-      height: 100dvh;
-      padding: 50px 10px;
-      background-color: var(--bg-raised);
-      box-shadow: -10px 0 30px -15px var(--shadow);
-      transform: translateX(100vw);
-      visibility: hidden;
-      transition: var(--transition);
-    }
-    :global(body.menu-open) .mobile-menu {
-      transform: none;
-      visibility: visible;
-    }
-  }
-  .mobile-menu nav {
+  .sheet nav {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    justify-content: space-between;
     width: 100%;
-    font-family: var(--font-mono);
-    text-align: center;
+    padding: 28px var(--gutter) 40px;
   }
-  .mobile-menu ol {
+  .sheet ul {
     list-style: none;
-    padding: 0;
-    margin: 0 0 40px;
-    width: 100%;
-    counter-reset: item;
   }
-  .mobile-menu li {
-    margin: 0 auto 20px;
-    counter-increment: item;
-    font-size: clamp(var(--fz-sm), 4vw, var(--fz-lg));
+  .sheet li {
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.5s var(--slow), transform 0.5s var(--slow);
   }
-  .mobile-menu li a {
-    display: inline-block;
-    width: 100%;
-    padding: 3px 20px 20px;
-    color: var(--text-strong);
+  :global(body.menu-open) .sheet li {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--i) * 60ms + 80ms);
   }
-  .mobile-menu li a::before {
-    content: '0' counter(item) '.';
+  .sheet li a {
     display: block;
-    margin-bottom: 5px;
+    padding: 14px 0;
+    color: var(--heading);
+    font-family: var(--font-display);
+    font-size: clamp(34px, 10vw, 46px);
+    line-height: 1.1;
+  }
+  .sheet li a:hover {
     color: var(--accent);
-    font-size: var(--fz-sm);
+  }
+  .sheet-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .sheet-foot .rule {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .sheet-foot .caps-link {
+    font-variant-caps: normal;
+    letter-spacing: 0.02em;
   }
 </style>

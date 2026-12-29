@@ -15,7 +15,7 @@ const date = note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month:
 
 <Base title={`${note.data.title} · Nurmuhammed Kanybekov`} description={note.data.description}>
   <article class="post">
-    <a class="back hero-item" href="/notes/" style="--d:50ms"><Icon name="arrow" size={16} /> All notes</a>
+    <a class="back hero-item" href="/notes/" style="--d:50ms"><Icon name="back" size={14} /> All notes</a>
     <header class="hero-item" style="--d:120ms">
       <h1>{note.data.title}</h1>
       <p class="meta">
@@ -31,8 +31,10 @@ const date = note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month:
 
 <style>
   .post {
-    max-width: 700px;
+    max-width: calc(700px + var(--gutter) * 2);
     margin: 0 auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
     padding: calc(var(--nav-height) + 50px) 0 100px;
   }
   .back {
@@ -41,7 +43,8 @@ const date = note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month:
     gap: 8px;
     margin-bottom: 30px;
     color: var(--accent);
-    font-family: var(--font-mono);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.14em;
     font-size: var(--fz-sm);
   }
   h1 {
@@ -53,7 +56,8 @@ const date = note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month:
     flex-wrap: wrap;
     gap: 14px;
     margin: 16px 0 50px;
-    font-family: var(--font-mono);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.14em;
     font-size: var(--fz-xs);
   }
   .meta span {

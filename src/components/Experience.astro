@@ -1,0 +1,196 @@
+---
+import SectionHead from './SectionHead.astro';
+import { path } from '../data/site';
+---
+
+<section id="experience" class="page">
+  <SectionHead eyebrow="Experience" title="Where I work" />
+
+  <ol class="entries">
+    {
+      path.map((job, i) => (
+        <li class:list={['entry', 'reveal', { current: job.current }]} style={`--reveal-delay:${i * 60}ms`}>
+          <div class="when">
+            <span class="mark" aria-hidden="true" />
+            <span class="label">{job.range}</span>
+          </div>
+          <div class="body">
+            <h3>{job.title}</h3>
+            <p class="org">
+              {job.url ? (
+                <a href={job.url} target="_blank" rel="noopener">
+                  {job.org}
+                </a>
+              ) : (
+                job.org
+              )}
+            </p>
+            <p class="summary" set:html={job.summary} />
+            {job.ladder && (
+              <ol class="ladder" aria-label="Roles, in order">
+                {job.ladder.map((step) => (
+                  <li>
+                    <span class="step-role">{step.role}</span>
+                    <span class="step-org label">{step.org}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <ul class="points">
+              {job.points.map((p) => (
+                <li set:html={p} />
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .entries {
+    list-style: none;
+    border-top: 1px solid var(--border-strong);
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 10px 40px;
+    padding: clamp(30px, 4vw, 44px) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  @media (max-width: 760px) {
+    .entry {
+      grid-template-columns: 1fr;
+    }
+  }
+  .when {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    align-self: start;
+    padding-top: 12px;
+  }
+  /* Diamond: filled for what is now, outlined for what was. */
+  .mark {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--accent);
+    transform: rotate(45deg);
+  }
+  .current .mark {
+    background: var(--accent);
+  }
+  .current .when .label {
+    color: var(--accent);
+  }
+
+  h3 {
+    font-size: clamp(28px, 3.2vw, 36px);
+    line-height: 1.15;
+  }
+  .org {
+    margin: 6px 0 14px;
+    color: var(--accent);
+    font-style: italic;
+  }
+  .org a:hover {
+    color: var(--accent-bright);
+  }
+  .summary {
+    margin: 0 0 18px;
+    color: var(--text-strong);
+  }
+
+  /* Roles inside one organization, joined by a gold line. */
+  .ladder {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    list-style: none;
+    margin: 6px 0 24px;
+  }
+  .ladder li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 22px 14px 0 0;
+  }
+  .ladder li::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 0;
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--accent);
+    background: var(--bg);
+    transform: rotate(45deg);
+  }
+  .ladder li:last-child::before {
+    background: var(--accent);
+  }
+  .ladder li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 15px;
+    right: 4px;
+    height: 1px;
+    background: linear-gradient(to right, var(--accent-line), var(--accent));
+  }
+  .step-role {
+    color: var(--text-strong);
+    font-size: var(--fz-md);
+    line-height: 1.3;
+  }
+  .ladder li:last-child .step-role {
+    color: var(--heading);
+    font-weight: 600;
+  }
+  .step-org {
+    font-size: var(--fz-xs);
+    letter-spacing: 0.1em;
+  }
+  @media (max-width: 600px) {
+    .ladder {
+      grid-auto-flow: row;
+      gap: 16px;
+    }
+    .ladder li {
+      padding: 0 0 0 26px;
+    }
+    .ladder li:not(:last-child)::after {
+      top: 17px;
+      left: 4px;
+      right: auto;
+      bottom: -14px;
+      width: 1px;
+      height: auto;
+      background: linear-gradient(to bottom, var(--accent-line), var(--accent));
+    }
+  }
+
+  .points {
+    list-style: none;
+  }
+  .points li {
+    position: relative;
+    padding-left: 22px;
+    margin-bottom: 8px;
+  }
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.68em;
+    width: 5px;
+    height: 5px;
+    border: 1px solid var(--accent);
+    transform: rotate(45deg);
+  }
+</style>

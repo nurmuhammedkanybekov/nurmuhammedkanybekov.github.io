@@ -1,35 +1,51 @@
 ---
 import Base from '../layouts/Base.astro';
+import Ornament from '../components/Ornament.astro';
+import Icon from '../components/Icon.astro';
 ---
 
 <Base title="Page not found · Nurmuhammed Kanybekov" description="This page doesn't exist.">
-  <section class="nf">
-    <p class="code">404</p>
-    <h1>This tunnel doesn't go anywhere.</h1>
-    <a class="btn btn-lg" href="/">Back to the surface</a>
+  <section class="nf page">
+    <div class="medallion" aria-hidden="true"><Ornament kind="medallion" /></div>
+    <p class="label label-gold hero-item">Page not found</p>
+    <h1 class="hero-item" style="--d:120ms">404</h1>
+    <p class="line hero-item" style="--d:240ms">This tunnel doesn't go anywhere.</p>
+    <a class="caps-link hero-item" style="--d:360ms" href="/"><Icon name="back" size={14} /> Back to the surface</a>
   </section>
 </Base>
 
 <style>
   .nf {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    min-height: 100svh;
+    padding-top: var(--nav-height);
     text-align: center;
   }
-  .code {
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: clamp(100px, 25vw, 200px);
-    line-height: 1;
-    margin: 0;
+  .medallion {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: min(560px, 120vw);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    opacity: 0.14;
   }
   h1 {
-    font-size: clamp(var(--fz-lg), 4vw, var(--fz-xxl));
-    font-weight: 400;
+    font-size: clamp(110px, 24vw, 200px);
+    line-height: 1;
+    margin: 6px 0 10px;
+  }
+  .line {
+    margin: 0 0 34px;
     color: var(--text-strong);
-    margin: 10px 0 40px;
+    font-size: var(--fz-xl);
+    font-style: italic;
   }
 </style>

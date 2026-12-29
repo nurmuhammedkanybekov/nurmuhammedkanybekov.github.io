@@ -1,0 +1,121 @@
+---
+import Icon from './Icon.astro';
+import { more } from '../data/site';
+---
+
+<section class="more page" aria-labelledby="more-title">
+  <div class="intro reveal">
+    <h3 id="more-title">Also</h3>
+    <p>Smaller things, each built to learn one idea properly.</p>
+  </div>
+
+  <ol class="ledger">
+    {
+      more.map((p, i) => (
+        <li class="reveal" style={`--reveal-delay:${i * 50}ms`}>
+          <a href={p.url} target="_blank" rel="noopener">
+            <span class="title">
+              {p.title}
+              {p.note && <span class="note label label-gold">{p.note}</span>}
+            </span>
+            <span class="desc">{p.description}</span>
+            <span class="tech label">{p.tech}</span>
+            <span class="go" aria-hidden="true">
+              <Icon name="out" size={16} />
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .more {
+    padding-top: clamp(40px, 6vw, 72px);
+  }
+  .intro {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-bottom: 26px;
+  }
+  .intro h3 {
+    font-size: clamp(32px, 4vw, 42px);
+  }
+  .intro p {
+    margin: 0;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .ledger {
+    list-style: none;
+    border-top: 1px solid var(--border-strong);
+  }
+  .ledger li {
+    border-bottom: 1px solid var(--border);
+  }
+  .ledger a {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr) 13rem 24px;
+    gap: 6px 32px;
+    align-items: baseline;
+    padding: 22px 6px;
+    transition: background-color 0.3s ease;
+  }
+  .ledger a:hover {
+    background-color: var(--accent-tint);
+    color: inherit;
+  }
+  .title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--heading);
+    font-family: var(--font-display);
+    font-size: 27px;
+    line-height: 1.15;
+  }
+  .note {
+    font-family: var(--font-serif);
+    font-size: var(--fz-xs);
+  }
+  .desc {
+    color: var(--text);
+    font-size: var(--fz-md);
+    line-height: 1.55;
+  }
+  .tech {
+    font-size: var(--fz-xs);
+    letter-spacing: 0.12em;
+  }
+  .go {
+    align-self: center;
+    color: var(--muted);
+    transition: transform 0.3s var(--ease), color 0.3s ease;
+  }
+  .ledger a:hover .go {
+    color: var(--accent);
+    transform: translate(3px, -3px);
+  }
+  .ledger a:hover .title {
+    color: var(--accent);
+  }
+  @media (max-width: 960px) {
+    .ledger a {
+      grid-template-columns: minmax(0, 1fr) 24px;
+    }
+    .title {
+      grid-column: 1;
+    }
+    .go {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .desc,
+    .tech {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

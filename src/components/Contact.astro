@@ -1,66 +1,108 @@
 ---
 import Ornament from './Ornament.astro';
+import Icon from './Icon.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { site, contact } from '../data/site';
+const hasResume = existsSync(join(process.cwd(), 'public', site.resumePath));
 ---
 
-<section id="contact" class="contact">
-  <div class="backdrop" aria-hidden="true"><Ornament kind="medallion" /></div>
-  <div class="divider reveal"><Ornament kind="divider" /></div>
-  <h2 class="overline reveal">04. {contact.overline}</h2>
-  <p class="title reveal">{contact.heading}</p>
-  <p class="text reveal">{contact.text}</p>
-  <a class="btn btn-lg reveal" href={`mailto:${site.email}`}>{contact.button}</a>
+<section id="contact" class="contact page">
+  <div class="medallion" aria-hidden="true"><Ornament kind="medallion" /></div>
+  <div class="reveal">
+    <p class="label label-gold">Contact</p>
+    <h2>{contact.heading}</h2>
+    <div class="divider" aria-hidden="true"><span></span><i></i><span></span></div>
+    <p class="text">{contact.text}</p>
+    <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
+    <div class="links">
+      <a class="caps-link" href={site.github} target="_blank" rel="noopener">GitHub <Icon name="out" size={14} /></a>
+      <a class="caps-link" href={site.linkedin} target="_blank" rel="noopener">LinkedIn <Icon name="out" size={14} /></a>
+      {
+        hasResume && (
+          <a class="caps-link" href={site.resumePath} target="_blank" rel="noopener">
+            Résumé <Icon name="out" size={14} />
+          </a>
+        )
+      }
+    </div>
+  </div>
 </section>
 
 <style>
   .contact {
     position: relative;
-    max-width: 600px;
-    margin: 0 auto 100px;
+    isolation: isolate;
+    padding-bottom: clamp(80px, 10vw, 130px);
     text-align: center;
   }
-  @media (max-width: 768px) {
-    .contact {
-      margin: 0 auto 50px;
-    }
-  }
-  .contact > :not(.backdrop) {
-    position: relative;
-  }
-  .backdrop {
+  .medallion {
     position: absolute;
-    top: 50%;
     left: 50%;
-    width: 560px;
-    max-width: 120vw;
+    top: 55%;
+    z-index: -1;
+    width: min(620px, 120vw);
     aspect-ratio: 1;
-    transform: translate(-50%, -46%);
-    opacity: 0.07;
+    transform: translate(-50%, -50%);
+    opacity: 0.1;
     pointer-events: none;
   }
-  :global([data-theme-resolved='light']) .backdrop {
-    opacity: 0.1;
+  :global([data-theme-resolved='light']) .medallion {
+    opacity: 0.14;
+  }
+  .label {
+    margin: 0 0 12px;
+  }
+  h2 {
+    font-size: clamp(48px, 8vw, 92px);
   }
   .divider {
-    margin-bottom: 40px;
-  }
-  .overline {
-    display: block;
-    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(260px, 60%);
+    margin: 26px auto 24px;
     color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: var(--fz-md);
-    font-weight: 400;
   }
-  .title {
-    margin: 0 0 10px;
-    color: var(--heading);
-    font-size: clamp(40px, 5vw, 60px);
-    font-weight: 600;
-    line-height: 1.1;
+  .divider span {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent));
+  }
+  .divider span:last-child {
+    background: linear-gradient(to left, transparent, var(--accent));
+  }
+  .divider i {
+    width: 8px;
+    height: 8px;
+    border: 1px solid currentColor;
+    transform: rotate(45deg);
   }
   .text {
-    margin: 20px 0 50px;
-    line-height: 1.55;
+    max-width: 520px;
+    margin: 0 auto 30px;
+  }
+  /* The one gold thing on this part of the page. */
+  .email {
+    display: inline-block;
+    color: var(--accent);
+    font-family: var(--font-display);
+    /* Sized to the width, so the address never breaks in the middle. */
+    font-size: clamp(17px, calc((100vw - 2 * var(--gutter)) / 16.5), 44px);
+    line-height: 1.2;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--accent-line);
+    transition: border-color 0.3s ease, color 0.3s ease;
+  }
+  .email:hover {
+    color: var(--accent-bright);
+    border-color: var(--accent);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 36px;
+    margin-top: 36px;
   }
 </style>

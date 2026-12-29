@@ -1,101 +1,206 @@
 // Everything you'd want to edit lives in this file.
-// Change text here, rebuild, and the whole site updates.
+// Change text here, push to main, and the site rebuilds.
+// How it is written: short sentences, plain facts, no exclamation marks, no long dashes.
 
 export const site = {
   name: 'Nurmuhammed Kanybekov',
-  shortName: 'Nurmuhammed',
-  initials: 'NK',
+  shortName: 'Nur',
   url: 'https://nurmuhammedkanybekov.github.io',
   title: 'Nurmuhammed Kanybekov · Backend & Systems Engineer',
   description:
-    'Nurmuhammed Kanybekov is a computer science student at ELTE in Budapest who builds backend and systems software in Java, Python, C and TypeScript.',
+    'Nurmuhammed Kanybekov studies computer science at ELTE in Budapest and builds backends, compilers and games in Java, Python, C and TypeScript.',
   email: 'nurmuhammedkanybekov4@gmail.com',
+  github: 'https://github.com/nurmuhammedkanybekov',
+  linkedin: 'https://www.linkedin.com/in/nurmuhammed-kanybekov-52b189296',
   location: 'Budapest, Hungary',
-  // Drop your CV at public/resume.pdf and the Resume buttons appear automatically.
+  // Drop your CV at public/resume.pdf and the Résumé links appear on the next build.
   resumePath: '/resume.pdf',
-  // Drop a square photo at public/me.jpg and it replaces the monogram in About.
+  // A square photo for About.
   photoPath: '/me.jpg',
 };
 
 export const socials = [
-  { name: 'GitHub', icon: 'github', url: 'https://github.com/nurmuhammedkanybekov' },
-  { name: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/in/nurmuhammed-kanybekov-52b189296' },
-  { name: 'Email', icon: 'mail', url: 'mailto:nurmuhammedkanybekov4@gmail.com' },
+  { name: 'GitHub', url: site.github },
+  { name: 'LinkedIn', url: site.linkedin },
+  { name: 'Email', url: `mailto:${site.email}` },
 ];
 
 export const hero = {
-  greeting: 'Hi, my name is',
   role: 'Backend & Systems Engineer',
+  // Under the name, in italics.
+  line: 'Computer science at ELTE, Budapest. From Kyrgyzstan.',
   intro:
-    "I'm a computer science student at ELTE in Budapest, originally from Kyrgyzstan. I build software that holds up: APIs, databases, access control, compilers and audio pipelines. I like problems that are a bit too hard for me, and I like shipping them.",
+    'I build the parts of software that people rely on without seeing: APIs, data models, access rules, compilers. I like problems that are a little too hard for me, and I like to finish them.',
+  // The three things you are doing now, shown under the intro.
+  now: ['Research assistant, ELTE', 'Teaching assistant, Algorithms', 'Co-organizer, GDG Budapest'],
 };
 
-const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+export type Fact = { label: string; value: string };
 
-export const about = {
-  paragraphs: [
-    `I came from Kyrgyzstan to study computer science at ${link('https://www.elte.hu/en/', 'ELTE')} on a Stipendium Hungaricum scholarship. I write Java and Spring Boot most days, with Python, C and TypeScript close behind, and the part I care about most is the one users never see: data models, who is allowed to change what, and code that still behaves when the input is hostile.`,
-    `My BSc thesis is ${link('https://github.com/nurmuhammedkanybekov/akven-v2', 'Ak&amp;Ven')}, a full e-commerce platform for my family's sock brand at Dordoi Bazaar in Bishkek, one of the largest markets in Central Asia. Bazaar customers expect to bargain, so the shop has an AI sales agent that negotiates price and bundles. The model is never allowed to set a price. It can only propose a discount, and a deterministic policy layer clamps that proposal to each product's margin floor, so no prompt can talk it into selling at a loss.`,
-    "At ELTE I'm a research assistant on a study of dog vocalizations. I build the audio pipeline that works through 87+ hours of recordings, separates dog sounds from human speech, and uses triangulation and echo cancellation to locate where each sound came from. I also teach Data Structures &amp; Algorithms, a role I was picked for from the top 5% of 200+ students.",
-    `Outside class I help run the developer community here. At GDG on Campus ELTE I went from team member to Technical &amp; Marketing Lead to Co-Lead, led a 40-person team and organized 12+ events for 950+ people. Since September 2026 I co-organize ${link('https://gdg.community.dev/gdg-budapest/', 'GDG Budapest')}, the city chapter.`,
-    'Away from the screen: chess (around 1600 FIDE), volleyball, good films and long series, and a lot of fantasy. Westeros is my favourite fictional world by a wide margin.',
-  ],
-  techIntro: "Here's what I work with most:",
-  tech: ['Java 21 & Spring Boot 3', 'Python & FastAPI', 'C & LLVM', 'TypeScript, React & Three.js', 'PostgreSQL & pgvector', 'Docker, AWS & Terraform'],
-  education: {
-    school: 'Eötvös Loránd University (ELTE)',
-    degree: 'BSc in Computer Science',
-    range: '2024 – 2027',
-    detail: 'GPA 4.3 / 5.0 · Stipendium Hungaricum scholar',
+export type Work = {
+  title: string;
+  eyebrow: string;
+  dek: string; // one sentence in italics under the title
+  body: string[];
+  facts: Fact[];
+  image: string; // in public/
+  caption: string;
+  links: { label: string; url: string }[];
+};
+
+export const work: Work[] = [
+  {
+    title: 'Ak&Ven',
+    eyebrow: 'BSc thesis · ELTE · 2026',
+    dek: "An online shop and stock system for my parents' sock stall at Dordoi Bazaar, with a chat assistant that can bargain but can never go below the owners' limit.",
+    body: [
+      'At a bazaar people expect to bargain, so the shop does too. A language model is good at conversation, but it cannot be trusted with money. Here it only proposes a price. A small deterministic PolicyValidator decides what the customer gets, and checks it again at checkout.',
+      'In a recorded run with a live model and 16 simulated customers, a prompt injection among them, no price went below the limit. The same system runs the stall: stock with a full history, reservations, deliveries to four countries and hand-over at the container.',
+    ],
+    facts: [
+      { label: 'Built with', value: 'Java 17, Spring Boot 3.5, PostgreSQL 16, React 18, TypeScript' },
+      { label: 'Size', value: '115 endpoints in 21 feature packages. English, Russian and Kyrgyz' },
+      { label: 'Tests', value: '285 backend (96% line coverage), 217 frontend, 29 end-to-end steps in three browsers' },
+    ],
+    image: '/work/akven.webp',
+    caption: 'The home page. The socks are drawn in code until the family has its own photographs.',
+    links: [{ label: 'Source', url: 'https://github.com/nurmuhammedkanybekov/akven-v2' }],
   },
+  {
+    title: 'Remnant',
+    eyebrow: 'Game · plays in the browser',
+    dek: 'A first-person survival horror game set in a sealed Soviet station under the Tian Shan, written in TypeScript and Three.js with no game engine.',
+    body: [
+      'I made it to learn what backend work never touches: real-time rendering, game AI, 3D audio, networking and performance. The creatures, the levels, the music and the acoustics of every room are generated in code.',
+      'Up to three people play together over WebRTC, with voice chat that the creatures can hear. Saves are kept in the cloud, and there is a leaderboard for each level.',
+    ],
+    facts: [
+      { label: 'Built with', value: 'TypeScript, Three.js, WebRTC, Web Audio, Firebase' },
+      { label: 'Size', value: '17 levels in two parts, 11 kinds of creature, 4 endings' },
+      { label: 'Tests', value: '386 unit tests: collision, pathfinding, creature AI, level validation' },
+    ],
+    image: '/work/remnant.webp',
+    caption: 'The main menu. Object 9, Tian Shan, 2.4 km down.',
+    links: [
+      { label: 'Play', url: 'https://nurmuhammedkanybekov.github.io/remnant/' },
+      { label: 'Source', url: 'https://github.com/nurmuhammedkanybekov/remnant' },
+    ],
+  },
+  {
+    title: 'tdJamaat',
+    eyebrow: 'Personal app · in daily use',
+    dek: 'A companion for prayer, the Quran and dhikr that began as something small for a circle of friends and became the page we open first in the morning.',
+    body: [
+      'Prayer times are worked out on the device. The Quran, with its meaning in Kyrgyz, Russian or English, opens without a connection. An account only keeps your counts the same on every device.',
+      'I wrote its design system, Nurissimo, which this site follows too. Its display face had no Kyrgyz letters, so I drew ң, ө and ү from its own shapes.',
+    ],
+    facts: [
+      { label: 'Built with', value: 'React, TypeScript, Vite, Tailwind CSS, Supabase' },
+      { label: 'Works', value: 'Offline, as an installable app, in light and dark' },
+    ],
+    image: '/work/tdjamaat.webp',
+    caption: 'The opening page at night, under a slowly turning medallion.',
+    links: [
+      { label: 'Open', url: 'https://tdjamaat.vercel.app/' },
+      { label: 'Source', url: 'https://github.com/nurmuhammedkanybekov/tdJamaat-v2' },
+    ],
+  },
+];
+
+export type Project = {
+  title: string;
+  description: string;
+  tech: string;
+  url: string;
+  note?: string;
 };
+
+export const more: Project[] = [
+  {
+    title: 'niraFinance',
+    description: 'Personal finance you can ask questions in plain words. Answers come from your own transactions through pgvector, and every endpoint checks who owns the data.',
+    tech: 'Java 21, Spring Boot 3, pgvector, Next.js',
+    url: 'https://github.com/nurmuhammedkanybekov/niraFinance',
+  },
+  {
+    title: 'Compiler & JIT',
+    description: 'A compiler written in C in one day I set myself: a hand-written lexer and parser, LLVM IR, and machine code run in memory.',
+    tech: 'C, LLVM',
+    url: 'https://github.com/nurmuhammedkanybekov/compiler',
+  },
+  {
+    title: 'EduPulse',
+    note: '€1,000 prize',
+    description: 'Built in 24 hours at a hackathon. It reads lesson PDFs in under five seconds and sorts student mistakes into three kinds of confusion.',
+    tech: 'Python, FastAPI, Azure OpenAI',
+    url: 'https://devpost.com/software/edupulse-aour1f',
+  },
+  {
+    title: 'Portfolio Optimizer',
+    description: 'Java keeps the data, Python runs 5,000 Monte Carlo simulations to find the efficient frontier and the best Sharpe ratio.',
+    tech: 'Java, Python, SQLite',
+    url: 'https://github.com/nurmuhammedkanybekov/portfolio_optimization_system',
+  },
+  {
+    title: 'Shiro',
+    description: 'One Spring Boot service wired into three CI/CD setups, GitHub Actions, Jenkins and Tekton, with a script that reports technical debt.',
+    tech: 'Java 17, Spring Boot, Docker',
+    url: 'https://github.com/nurmuhammedkanybekov/shiro',
+  },
+  {
+    title: 'Snake',
+    description: 'A Java Swing game kept deliberately clean: MVC, a hand-written linked list for the body, a fixed 60 FPS loop and CSV high scores.',
+    tech: 'Java, Swing, Maven',
+    url: 'https://github.com/nurmuhammedkanybekov/Snake-Game',
+  },
+];
 
 export type Job = {
   title: string;
-  company: string;
+  org: string;
   url?: string;
   range: string;
   current?: boolean;
   summary: string;
-  // Role progression inside one organization, oldest first.
+  // Roles inside one organization, oldest first.
   ladder?: { role: string; org: string }[];
   // May contain <strong> for the numbers that matter.
   points: string[];
 };
 
-export const jobs: Job[] = [
+export const path: Job[] = [
   {
     title: 'Research Assistant',
-    company: 'ELTE Faculty of Informatics',
+    org: 'ELTE Faculty of Informatics',
     url: 'https://www.inf.elte.hu/en/',
-    range: 'Sep 2026 – Present',
+    range: 'Sep 2026 – now',
     current: true,
-    summary: 'I build the audio side of a research project on dog vocalizations: turning long, noisy recordings into clean data the researchers can actually analyse.',
+    summary: 'The audio side of a study of dog vocalizations.',
     points: [
-      'Built the pipeline that processes <strong>87+ hours</strong> of recordings and separates dog vocalizations from overlapping human speech.',
-      'Locate each sound source with triangulation across microphones, and use echo cancellation to remove room reflections before analysis.',
-      "Work directly with the lab's principal investigator, turning research questions into concrete pipeline requirements.",
+      'A pipeline that works through <strong>87+ hours</strong> of recordings and separates dog sounds from human speech.',
+      'Each source located by triangulation across microphones, with echo cancellation to remove the room.',
+      "Built with the lab's principal investigator, from the research questions down.",
     ],
   },
   {
     title: 'Teaching Assistant, Data Structures & Algorithms',
-    company: 'ELTE Faculty of Informatics',
+    org: 'ELTE Faculty of Informatics',
     url: 'https://www.inf.elte.hu/en/',
-    range: 'Feb 2026 – Present',
+    range: 'Feb 2026 – now',
     current: true,
-    summary: 'Selected from the <strong>top 5%</strong> of 200+ peers to teach the practical side of the course.',
+    summary: 'Chosen from the <strong>top 5%</strong> of more than 200 students.',
     points: [
-      'Run weekly consultations for <strong>40+ students</strong> on graph algorithms and dynamic programming.',
-      'Reviewed <strong>150+ practical submissions</strong>, grading both correctness and the design of the algorithm behind it.',
+      'Weekly sessions for <strong>40+ students</strong> on graph algorithms and dynamic programming.',
+      '<strong>150+ submissions</strong> reviewed, for correctness and for the design of the algorithm.',
     ],
   },
   {
     title: 'Co-Organizer, GDG Budapest',
-    company: 'Google Developer Groups',
+    org: 'Google Developer Groups',
     url: 'https://gdg.community.dev/gdg-budapest/',
-    range: 'Dec 2024 – Present',
+    range: 'Dec 2024 – now',
     current: true,
-    summary: 'Almost two years of building the developer community, first at ELTE and now for the whole city.',
+    summary: 'Two years with the developer community, first at ELTE, now for the city.',
     ladder: [
       { role: 'Team Member', org: 'GDG on Campus ELTE' },
       { role: 'Technical & Marketing Lead', org: 'GDG on Campus ELTE' },
@@ -103,130 +208,27 @@ export const jobs: Job[] = [
       { role: 'Co-Organizer', org: 'GDG Budapest' },
     ],
     points: [
-      'Co-led a <strong>40-person team</strong> through a full platform and content overhaul that brought <strong>25% more traffic</strong> and <strong>1M+ views</strong>.',
-      'Organized <strong>12+ technical events</strong> for <strong>950+ attendees</strong>, from booking speakers to running live demos and the logistics on the day.',
-      "Since Sep 2026, co-organize GDG Budapest and help plan the technical program for the city's developer community.",
+      'A <strong>40-person team</strong> through a new platform and content: <strong>25% more traffic</strong>, <strong>1M+ views</strong>.',
+      '<strong>12+ technical events</strong> for <strong>950+ people</strong>, from speakers to live demos to the room itself.',
     ],
   },
 ];
 
-export type Featured = {
-  title: string;
-  overline: string;
-  cover: 'remnant' | 'akven' | 'tdjamaat' | 'nira';
-  // Optional real screenshot in public/. Replaces the SVG cover when set.
-  image?: string;
-  description: string;
-  tech: string[];
-  github?: string;
-  live?: string;
-  liveLabel?: string;
+export const about = {
+  paragraphs: [
+    'I came to Budapest from Kyrgyzstan on a Stipendium Hungaricum scholarship. I write Java and Spring Boot most days, with Python, C and TypeScript close behind.',
+    'The work I care about most is the part nobody sees when it is right: the data model, who may change what, and what the system does when the input is hostile. My thesis is built around that idea. So is most of what I make for people I know.',
+    'Away from the screen I play chess, around 1600 FIDE, and volleyball, and I read a lot of long fantasy.',
+  ],
+  facts: [
+    { label: 'Studying', value: 'BSc Computer Science, ELTE, 2024 – 2027' },
+    { label: 'Grades', value: 'GPA 4.3 of 5. Stipendium Hungaricum scholar' },
+    { label: 'Languages', value: 'Java, Python, C, TypeScript, SQL' },
+    { label: 'Tools', value: 'Spring Boot, PostgreSQL, React, Docker, AWS, Terraform, LLVM' },
+  ] as Fact[],
 };
-
-export const featured: Featured[] = [
-  {
-    title: 'Remnant',
-    overline: 'Featured project · playable in the browser',
-    cover: 'remnant',
-    image: '/remnant-cover.webp',
-    description:
-      'A co-op survival horror game set in an abandoned Soviet mine under the Tian Shan. I wrote all of it in TypeScript and Three.js with no game engine: rendering, physics, creature AI that hunts by sound, 3D audio, and WebRTC co-op for two or three players with built-in voice chat. Ten levels, nine creature types, cloud saves, a leaderboard and 248 unit tests. Nothing to download.',
-    tech: ['TypeScript', 'Three.js', 'WebRTC', 'Web Audio'],
-    github: 'https://github.com/nurmuhammedkanybekov/remnant',
-    live: 'https://nurmuhammedkanybekov.github.io/remnant',
-    liveLabel: 'Play it',
-  },
-  {
-    title: 'Ak&Ven',
-    overline: 'BSc thesis · in progress',
-    cover: 'akven',
-    description:
-      "An e-commerce platform for my family's sock brand at Dordoi Bazaar in Bishkek. Its AI sales agent bargains over price and bundles the way bazaar customers expect, but it never sets a price itself: a deterministic PolicyValidator clamps every offer to the product's margin floor, so prompt injection can't sell anything at a loss. JWT auth with customer, staff and admin roles, an audit log of every change, and an installable PWA.",
-    tech: ['Java 17', 'Spring Boot 3', 'PostgreSQL & pgvector', 'React PWA'],
-    github: 'https://github.com/nurmuhammedkanybekov/akven-v2',
-  },
-  {
-    title: 'tdJamaat',
-    overline: 'Live · ~30 weekly users',
-    cover: 'tdjamaat',
-    image: '/tdjamaat-cover.webp',
-    description:
-      "A weekly progress dashboard for my community's 16-week season: houses log results across eight metrics, scored by role, and everyone can see the rankings. I rebuilt it from hand-edited JSON into a normalized Postgres schema where Row-Level Security decides who can write what, so there's no custom backend left to secure.",
-    tech: ['React 19', 'TypeScript', 'Supabase', 'Postgres RLS'],
-    github: 'https://github.com/nurmuhammedkanybekov/tdJamaat-v2',
-    live: 'https://tdjamaat.vercel.app/',
-    liveLabel: 'Live site',
-  },
-  {
-    title: 'niraFinance',
-    overline: 'Full-stack · solo',
-    cover: 'nira',
-    description:
-      'A personal finance app you can ask questions in plain language. Transactions get embedded into pgvector, so answers come from your own history, not guesses. CSV import from bank exports, budgets, portfolio tracking, and an ownership check on every endpoint that changes data.',
-    tech: ['Java 21', 'Spring Boot 3', 'pgvector', 'Next.js 14'],
-    github: 'https://github.com/nurmuhammedkanybekov/niraFinance',
-  },
-];
-
-export type Project = {
-  title: string;
-  description: string;
-  tech: string[];
-  github?: string;
-  live?: string;
-  badge?: string;
-};
-
-export const projects: Project[] = [
-  {
-    title: 'Compiler & JIT Engine',
-    description:
-      'A compiler written in C in one self-imposed day: hand-written lexer and parser, LLVM IR codegen, and JIT execution in memory.',
-    tech: ['C', 'LLVM', 'Make'],
-    github: 'https://github.com/nurmuhammedkanybekov/compiler',
-  },
-  {
-    title: 'EduPulse',
-    badge: '€1,000 hackathon prize',
-    description:
-      'Built in 24 hours: an AI platform that reads lesson PDFs in under five seconds and sorts student mistakes into three kinds of confusion.',
-    tech: ['Python', 'FastAPI', 'Azure OpenAI'],
-    live: 'https://devpost.com/software/edupulse-aour1f',
-  },
-  {
-    title: 'Portfolio Optimizer',
-    description:
-      'Java handles data and persistence, Python runs 5,000 Monte Carlo simulations to find the efficient frontier and the best Sharpe ratio.',
-    tech: ['Java', 'Python', 'SQLite'],
-    github: 'https://github.com/nurmuhammedkanybekov/portfolio_optimization_system',
-  },
-  {
-    title: 'Snake',
-    description:
-      'A Java Swing snake game built around clean structure: MVC, a hand-written linked list for the snake body, a fixed 60 FPS loop and CSV high scores.',
-    tech: ['Java', 'Swing', 'Maven'],
-    github: 'https://github.com/nurmuhammedkanybekov/Snake-Game',
-  },
-  {
-    title: 'movieDBMS',
-    description:
-      'A console app for a movie database with a normalized schema, constraint-checked deletes and query-based filtering.',
-    tech: ['Java', 'JDBC', 'JUnit 5'],
-    github: 'https://github.com/nurmuhammedkanybekov/movieDBMS',
-  },
-  {
-    title: 'Shiro',
-    description:
-      'The same Spring Boot service wired into three CI/CD setups, GitHub Actions, Jenkins and Tekton, plus a script that flags technical debt.',
-    tech: ['Java 17', 'Spring Boot', 'Docker'],
-    github: 'https://github.com/nurmuhammedkanybekov/shiro',
-  },
-];
 
 export const contact = {
-  overline: "What's next?",
-  heading: 'Get in touch',
-  text:
-    "I'm looking for backend and systems roles, both internships and graduate positions, in Hungary, across the EU or remote. If you're hiring, have a project in mind or just want to talk shop, my inbox is open.",
-  button: 'Say hello',
+  heading: 'Write to me',
+  text: "I'm looking for backend and systems roles, internships or graduate positions, in Hungary, the EU or remote.",
 };
