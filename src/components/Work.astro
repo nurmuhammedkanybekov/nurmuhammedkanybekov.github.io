@@ -4,6 +4,7 @@ import Icon from './Icon.astro';
 import Bargain from './Bargain.astro';
 import Flashlight from './Flashlight.astro';
 import SunPath from './SunPath.astro';
+import KraftTag from './KraftTag.astro';
 import { HORN_PATHS } from '../lib/drawing';
 import { work } from '../data/site';
 ---
@@ -41,18 +42,20 @@ import { work } from '../data/site';
             {p.specimen === 'sun' && <SunPath />}
           </div>
 
-          <div class="col reveal">
-            {p.body.map((para) => (
-              <p class="body">{para}</p>
-            ))}
-            <dl class="facts">
-              {p.facts.map((f) => (
-                <div>
-                  <dt class="label">{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
+          <div class="col">
+            <div class="reveal">
+              {p.body.map((para) => (
+                <p class="body">{para}</p>
               ))}
-            </dl>
+              {p.facts
+                .filter((f) => f.label === 'Built with')
+                .map((f) => (
+                  <p class="stack">
+                    <span class="label">Built with</span> {f.value}
+                  </p>
+                ))}
+            </div>
+            <KraftTag lines={p.tag} tilt={i % 2 ? 5 : -4} />
           </div>
 
           {p.specimen !== 'torch' && (
@@ -143,14 +146,31 @@ import { work } from '../data/site';
   }
 
   .col {
-    max-width: 680px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px clamp(32px, 5vw, 64px);
+    align-items: start;
+    max-width: 760px;
     margin: 0 auto;
   }
-  .body {
-    margin-bottom: 24px;
+  @media (max-width: 640px) {
+    .col {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
   }
-  .facts dd {
+  .body {
+    margin-bottom: 18px;
+  }
+  .stack {
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--text-strong);
     font-size: var(--fz-md);
+  }
+  .stack .label {
+    margin-right: 10px;
   }
 
   .plate {

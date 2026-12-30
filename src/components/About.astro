@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import Title from './Title.astro';
 import Logo from './Logo.astro';
 import Note from './Note.astro';
-import { site, about } from '../data/site';
+import { site, about, offScreen } from '../data/site';
 const hasPhoto = existsSync(join(process.cwd(), 'public', site.photoPath));
 // The photo sits in an arch, as in tdJamaat's doors and windows (the shape is the mask in the styles).
 ---
@@ -44,6 +44,13 @@ const hasPhoto = existsSync(join(process.cwd(), 'public', site.photoPath));
           ))
         }
       </dl>
+      <figure class="pinned reveal" aria-label={`Off the screen: ${offScreen.join(', ')}`}>
+        <span class="pin" aria-hidden="true"></span>
+        <p class="pinned-title" aria-hidden="true">off the screen</p>
+        <ul aria-hidden="true">
+          {offScreen.map((x) => <li>{x}</li>)}
+        </ul>
+      </figure>
     </div>
   </div>
 </section>
@@ -124,5 +131,75 @@ const hasPhoto = existsSync(join(process.cwd(), 'public', site.photoPath));
   }
   .facts {
     margin-top: 32px;
+  }
+
+  /* A note on lined paper, pinned up the way the stall's notes are. It stays paper at night too. */
+  .pinned {
+    position: relative;
+    width: min(300px, 100%);
+    margin: 40px 0 0 auto;
+    padding: 30px 26px 18px 30px;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 29px, rgba(80, 120, 170, 0.22) 29px 30px) 0 52px / 100% calc(100% - 52px) no-repeat,
+      #fffdf6;
+    color: #2b2418;
+    box-shadow: 0 18px 34px -22px rgba(0, 0, 0, 0.7);
+    transform: rotate(2.4deg);
+    transform-origin: 50% 10px;
+    transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .pinned::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 18px;
+    width: 1px;
+    background: rgba(200, 80, 70, 0.35);
+  }
+  :global(html.js) .pinned.reveal {
+    opacity: 1;
+    transform: rotate(-9deg) translateY(-16px);
+  }
+  :global(html.js) .pinned.reveal.is-visible {
+    transform: rotate(2.4deg);
+  }
+  .pin {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 15px;
+    height: 15px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e98b7c, #a8322a 60%);
+    box-shadow: 0 3px 4px rgba(0, 0, 0, 0.3);
+  }
+  .pinned-title {
+    margin: 0 0 4px;
+    color: #6a420c;
+    font-family: var(--font-hand);
+    font-size: 21px;
+    line-height: 1;
+  }
+  .pinned ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-hand);
+    font-size: 25px;
+    line-height: 30px;
+  }
+  @media (max-width: 820px) {
+    .pinned {
+      margin: 36px auto 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .pinned.reveal,
+    .pinned {
+      transform: rotate(2.4deg);
+      transition: none;
+    }
   }
 </style>

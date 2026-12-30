@@ -48,6 +48,8 @@ export type Work = {
   caption: string;
   // The drawn piece that shows what the project does.
   specimen: 'bargain' | 'torch' | 'sun';
+  // Written on the kraft tag beside it, in my hand.
+  tag: string[];
   links: { label: string; url: string }[];
 };
 
@@ -66,6 +68,7 @@ export const work: Work[] = [
     ],
     image: '/work/akven.webp',
     specimen: 'bargain',
+    tag: ['115 endpoints', '502 tests, 96% covered', 'EN · РУС · КЫР'],
     caption: 'The home page. The socks are drawn in code until the family has its own photographs.',
     links: [{ label: 'Source', url: 'https://github.com/nurmuhammedkanybekov/akven-v2' }],
   },
@@ -83,6 +86,7 @@ export const work: Work[] = [
     ],
     image: '/work/remnant.webp',
     specimen: 'torch',
+    tag: ['17 levels', '11 kinds of creature', '386 tests', 'no engine'],
     caption: 'The main menu. Object 9, Tian Shan, 2.4 km down.',
     links: [
       { label: 'Play', url: 'https://nurmuhammedkanybekov.github.io/remnant/' },
@@ -102,6 +106,7 @@ export const work: Work[] = [
     ],
     image: '/work/tdjamaat.webp',
     specimen: 'sun',
+    tag: ['works offline', 'times worked out on the phone', 'ң ө ү drawn by me'],
     caption: 'The opening page at night, under a slowly turning medallion.',
     links: [
       { label: 'Open', url: 'https://tdjamaat.vercel.app/' },
@@ -221,7 +226,6 @@ export const about = {
   paragraphs: [
     'I came to Budapest from Kyrgyzstan on a Stipendium Hungaricum scholarship. I write Java and Spring Boot most days, with Python, C and TypeScript close behind.',
     'The work I care about most is the part nobody sees when it is right: the data model, who may change what, and what the system does when the input is hostile. My thesis is built around that idea. So is most of what I make for people I know.',
-    'Away from the screen I play chess, around 1600 FIDE, and volleyball, and I read a lot of long fantasy.',
   ],
   facts: [
     { label: 'Studying', value: 'BSc Computer Science, ELTE, 2024 – 2027' },
@@ -230,6 +234,9 @@ export const about = {
     { label: 'Tools', value: 'Spring Boot, PostgreSQL, React, Docker, AWS, Terraform, LLVM' },
   ] as Fact[],
 };
+
+// Pinned next to my photo, in my hand.
+export const offScreen = ['chess, ~1600 FIDE', 'volleyball', 'long fantasy books', 'films, too many series'];
 
 export const contact = {
   heading: 'Write to me',
