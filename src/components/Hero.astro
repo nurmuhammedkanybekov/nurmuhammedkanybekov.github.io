@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Note from './Note.astro';
 import { site, hero } from '../data/site';
 import { HORN_PATHS, CONSTELLATIONS, rand } from '../lib/drawing';
 
@@ -116,6 +117,7 @@ const snowLine = Math.min(...far.map(([, y]) => y)) + 46;
     <p class="role label hero-item" style="--d:480ms">{hero.role}</p>
     <p class="line hero-item" style="--d:560ms">{hero.line}</p>
     <p class="intro hero-item" style="--d:660ms">{hero.intro}</p>
+    <span class="sign hero-item" style="--d:740ms"><Note text="Nur" arrow="none" tilt={-6} /></span>
     <div class="actions hero-item" style="--d:780ms">
       <a class="caps-link" href="#work">See the work <Icon name="down" size={14} /></a>
       <a class="caps-link" href={`mailto:${site.email}`}>Write to me <Icon name="arrow" size={14} /></a>
@@ -126,12 +128,12 @@ const snowLine = Math.min(...far.map(([, y]) => y)) + 46;
     <svg viewBox={`0 0 ${W} 240`} preserveAspectRatio="xMidYMax slice">
       <defs>
         <linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1={snowLine - 46} x2="0" y2={snowLine + 70}>
-          <stop offset="0" stop-color="var(--snow)" stop-opacity="1"></stop>
-          <stop offset="1" stop-color="var(--snow)" stop-opacity="0"></stop>
+          <stop offset="0" style="stop-color: var(--snow); stop-opacity: 1"></stop>
+          <stop offset="1" style="stop-color: var(--snow); stop-opacity: 0"></stop>
         </linearGradient>
         <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="var(--bg)" stop-opacity="0"></stop>
-          <stop offset="1" stop-color="var(--bg)" stop-opacity="1"></stop>
+          <stop offset="0" style="stop-color: var(--bg); stop-opacity: 0"></stop>
+          <stop offset="1" style="stop-color: var(--bg); stop-opacity: 1"></stop>
         </linearGradient>
       </defs>
       <path class="r-far" d={toPath(far)}></path>
@@ -400,12 +402,25 @@ const snowLine = Math.min(...far.map(([, y]) => y)) + 46;
     max-width: 540px;
     margin: 0;
   }
+  .sign {
+    align-self: center;
+    margin: 6px 0 -4px 260px;
+    font-size: 1.3em;
+  }
+  .sign :global(.note) {
+    font-size: 34px;
+  }
+  @media (max-width: 600px) {
+    .sign {
+      margin-left: 140px;
+    }
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 14px 40px;
-    margin-top: 34px;
+    margin-top: 26px;
   }
 
   /* ---- The mountains ---- */

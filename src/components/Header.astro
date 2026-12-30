@@ -101,10 +101,24 @@ const links = [
     transition: background-color 0.4s ease, border-color 0.4s ease;
     border-bottom: 1px solid transparent;
   }
-  :global(html.is-scrolled) .site-header {
+  /* The blur lives on its own layer. On the header itself, backdrop-filter would make the
+     header the containing block for the fixed menu sheet, and the sheet would shrink to it. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0;
     background-color: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+  :global(html.is-scrolled) .site-header::before {
+    opacity: 1;
+  }
+  :global(html.is-scrolled) .site-header {
     border-bottom-color: var(--border);
   }
   :global(body.menu-open) .site-header {

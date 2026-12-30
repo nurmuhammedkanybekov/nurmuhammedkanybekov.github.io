@@ -1,4 +1,5 @@
 ---
+import Note from './Note.astro';
 // tdJamaat draws the prayer times as the sun's path across the day.
 // Here is today's path over Budapest, worked out on your device with the NOAA formulas.
 // The part already travelled is gold; nothing is lit ahead of where the sun is.
@@ -15,11 +16,12 @@ const cx = 300,
     <p class="left" data-left>&nbsp;</p>
   </div>
 
+  <span class="hint"><Note text="this one is live" arrow="down-left" tilt={4} /></span>
   <svg viewBox="0 0 600 250" class="arc" aria-hidden="true">
     <defs>
       <radialGradient id="sun-glow">
-        <stop offset="0" stop-color="var(--accent-bright)" stop-opacity="0.55"></stop>
-        <stop offset="1" stop-color="var(--accent-bright)" stop-opacity="0"></stop>
+        <stop offset="0" style="stop-color: var(--accent-bright); stop-opacity: 0.55"></stop>
+        <stop offset="1" style="stop-color: var(--accent-bright); stop-opacity: 0"></stop>
       </radialGradient>
     </defs>
     <line x1="20" y1={base} x2="580" y2={base} class="horizon"></line>
@@ -132,6 +134,16 @@ const cx = 300,
     margin: 4px 0 0;
     color: var(--muted);
     font-style: italic;
+  }
+  .hint {
+    display: flex;
+    justify-content: flex-end;
+    margin: 4px 8% -26px 0;
+  }
+  @media (max-width: 700px) {
+    .hint {
+      margin: 10px 4% 2px 0;
+    }
   }
   .arc {
     display: block;

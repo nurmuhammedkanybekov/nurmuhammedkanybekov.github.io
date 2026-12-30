@@ -1,4 +1,5 @@
 ---
+import Note from './Note.astro';
 // Remnant, seen the way you see it in the game: in the dark, with a flashlight.
 // The pointer is the light. On a phone the light searches the room by itself.
 interface Props {
@@ -10,6 +11,8 @@ const { src, alt, href } = Astro.props;
 ---
 
 <figure class="torch" data-torch>
+  <span class="hint fine"><Note text="your mouse is the flashlight" arrow="down-left" tilt={3} /></span>
+  <span class="hint coarse"><Note text="the light is looking for something" arrow="down-left" tilt={3} /></span>
   <a class="plate" href={href} target="_blank" rel="noopener" aria-label={`Play Remnant: ${alt}`}>
     <img class="dark" src={src} alt={alt} width="1400" height="875" loading="lazy" decoding="async" />
     <img class="lit" src={src} alt="" width="1400" height="875" loading="lazy" decoding="async" aria-hidden="true" />
@@ -71,7 +74,24 @@ const { src, alt, href } = Astro.props;
 
 <style>
   .torch {
+    position: relative;
     margin: 0;
+  }
+  .hint {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 4% 6px 0;
+  }
+  .hint.coarse {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .hint.fine {
+      display: none;
+    }
+    .hint.coarse {
+      display: flex;
+    }
   }
   .plate {
     --x: 32%;

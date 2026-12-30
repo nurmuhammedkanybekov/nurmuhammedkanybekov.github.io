@@ -1,0 +1,67 @@
+---
+// A note in my own hand, with an arrow drawn the way a pen draws it: a little uneven.
+// Short phrases only, never something you must read to use the page.
+interface Props {
+  text: string;
+  arrow?: 'down-left' | 'down-right' | 'left' | 'up-left' | 'none';
+  tilt?: number;
+  class?: string;
+}
+const { text, arrow = 'down-left', tilt = -3, class: cls } = Astro.props;
+const arrows: Record<string, { d: string; head: string; box: string }> = {
+  'down-left': { d: 'M58 6 C 52 20, 40 30, 14 40', head: 'M22 32 L13 40.5 L25 43', box: '0 0 64 50' },
+  'down-right': { d: 'M6 6 C 12 20, 24 30, 50 40', head: 'M42 32 L51 40.5 L39 43', box: '0 0 64 50' },
+  left: { d: 'M60 18 C 46 10, 28 12, 8 22', head: 'M17 14 L7 22.5 L18 28', box: '0 0 64 34' },
+  'up-left': { d: 'M58 44 C 52 30, 40 18, 14 10', head: 'M24 6 L13 9.5 L21 18', box: '0 0 64 50' },
+};
+const a = arrow === 'none' ? null : arrows[arrow];
+---
+
+<span class:list={['note', `note-${arrow}`, cls]} style={`--tilt:${tilt}deg`} aria-hidden="true">
+  <span class="ink">{text}</span>
+  {
+    a && (
+      <svg class="arrow" viewBox={a.box} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d={a.d} />
+        <path d={a.head} />
+      </svg>
+    )
+  }
+</span>
+
+<style>
+  .note {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    color: var(--ink-hand);
+    font-family: var(--font-hand);
+    font-size: 23px;
+    line-height: 1.05;
+    transform: rotate(var(--tilt));
+    pointer-events: none;
+    user-select: none;
+  }
+  .note-down-left,
+  .note-up-left,
+  .note-left {
+    flex-direction: row-reverse;
+  }
+  .ink {
+    white-space: nowrap;
+  }
+  .arrow {
+    flex: none;
+    width: 56px;
+    height: auto;
+    margin-bottom: -10px;
+  }
+  .note-left .arrow {
+    margin-bottom: 0;
+    align-self: center;
+  }
+  .note-up-left .arrow {
+    margin: 0 0 18px;
+    align-self: flex-start;
+  }
+</style>

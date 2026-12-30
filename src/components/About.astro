@@ -3,22 +3,17 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import Title from './Title.astro';
 import Logo from './Logo.astro';
+import Note from './Note.astro';
 import { site, about } from '../data/site';
 const hasPhoto = existsSync(join(process.cwd(), 'public', site.photoPath));
-// An arch, as in tdJamaat's doors and windows. The photo sits inside it.
-const arch = 'M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140Z';
+// The photo sits in an arch, as in tdJamaat's doors and windows (the shape is the mask in the styles).
 ---
 
 <section id="about" class="page">
-  <Title eyebrow="About" title="A little about me" />
+  <Title title="About me" />
 
   <div class="grid">
     <figure class="portrait reveal">
-      <svg class="clip" width="0" height="0" aria-hidden="true">
-        <clipPath id="arch-clip" clipPathUnits="objectBoundingBox">
-          <path transform="scale(0.01 0.0071428)" d={arch}></path>
-        </clipPath>
-      </svg>
       <div class="arch">
         {
           hasPhoto ? (
@@ -34,6 +29,7 @@ const arch = 'M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140Z';
         <path d="M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140" vector-effect="non-scaling-stroke"></path>
         <path class="in" d="M-4 144V57C-4 25 22 5 50 -5C78 5 104 25 104 57V144" vector-effect="non-scaling-stroke"></path>
       </svg>
+      <span class="me"><Note text="that's me" arrow="up-left" tilt={-5} /></span>
     </figure>
 
     <div class="text reveal" style="--reveal-delay:120ms">
@@ -74,13 +70,14 @@ const arch = 'M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140Z';
     margin: 12px auto 0;
     aspect-ratio: 100 / 140;
   }
-  .clip {
-    position: absolute;
+  .portrait {
+    --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140Z'/%3E%3C/svg%3E");
   }
   .arch {
     position: absolute;
     inset: 0;
-    clip-path: url(#arch-clip);
+    -webkit-mask: var(--arch) center / 100% 100% no-repeat;
+    mask: var(--arch) center / 100% 100% no-repeat;
     background: var(--bg-raised);
   }
   .arch img,
@@ -106,6 +103,19 @@ const arch = 'M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140Z';
   }
   .outline .in {
     stroke: var(--accent-line);
+  }
+  .me {
+    position: absolute;
+    right: -28px;
+    bottom: -58px;
+  }
+  @media (max-width: 820px) {
+    .portrait {
+      margin-bottom: 64px;
+    }
+    .me {
+      right: 4px;
+    }
   }
   .lead {
     color: var(--text-strong);

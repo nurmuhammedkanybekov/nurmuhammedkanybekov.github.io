@@ -28,9 +28,9 @@ export const socials = [
 export const hero = {
   role: 'Backend & Systems Engineer',
   // Under the name, in italics.
-  line: 'Computer science at ELTE, Budapest. From Kyrgyzstan.',
+  line: 'From Kyrgyzstan. Studying computer science in Budapest.',
   intro:
-    'I build the parts of software that people rely on without seeing: APIs, data models, access rules, compilers. I like problems that are a little too hard for me, and I like to finish them.',
+    "I'm Nur. Back home my parents sell socks at Dordoi Bazaar, which is how my thesis became a shop that knows how to bargain. Most days I write Java. Some evenings I make a horror game.",
 };
 
 

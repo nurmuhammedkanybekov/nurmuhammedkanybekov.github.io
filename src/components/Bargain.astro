@@ -1,4 +1,5 @@
 ---
+import Note from './Note.astro';
 // Ak&Ven's idea, small enough to try: the assistant proposes, the PolicyValidator decides.
 // Numbers follow the shop's own example: $5.00 a pair, the owners allow 15%.
 const price = 5;
@@ -11,6 +12,7 @@ const ticks = Array.from({ length: max / 5 + 1 }, (_, i) => i * 5);
   <div class="talk">
     <p class="who label">Customer</p>
     <p class="said">Can you do <b data-ask-text>50%</b> off?</p>
+    <span class="hint"><Note text="try asking for more" arrow="down-right" tilt={-4} /></span>
   </div>
 
   <div class="gauge">
@@ -36,15 +38,15 @@ const ticks = Array.from({ length: max / 5 + 1 }, (_, i) => i * 5);
 
   <dl class="steps">
     <div>
-      <dt class="label">The assistant proposes</dt>
+      <dt class="label">Proposed</dt>
       <dd data-proposed>50%</dd>
     </div>
     <div>
-      <dt class="label">The PolicyValidator allows</dt>
+      <dt class="label">Allowed</dt>
       <dd class="gold" data-allowed>15%</dd>
     </div>
     <div class="offer">
-      <dt class="label">The offer</dt>
+      <dt class="label">Offer</dt>
       <dd>
         <span class="now" data-offer>$4.25</span>
         <s>${price.toFixed(2)}</s>
@@ -100,6 +102,11 @@ const ticks = Array.from({ length: max / 5 + 1 }, (_, i) => i * 5);
     font-family: var(--font-display);
     font-size: clamp(28px, 4vw, 38px);
     line-height: 1.2;
+  }
+  .hint {
+    display: block;
+    margin: 6px 0 -18px;
+    padding-right: 90px;
   }
   .said b {
     font-weight: 400;
