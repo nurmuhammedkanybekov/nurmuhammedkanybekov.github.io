@@ -4,147 +4,135 @@ import Note from './Note.astro';
 import { site, hero } from '../data/site';
 import { HORN_PATHS, CONSTELLATIONS, rand } from '../lib/drawing';
 
-// --- The sky: stars at night, motes of light by day. Same sky on every visit. ---
-const stars = Array.from({ length: 120 }, (_, i) => {
-  const x = rand(i) * 100;
-  const y = Math.pow(rand(i + 101), 1.6) * 78;
+// Words on the left, a window on the right with the Ala-Too in it, and my stamp on its corner.
+
+// --- The sky in the window: stars at night, motes of light by day. Same sky on every visit. ---
+const stars = Array.from({ length: 70 }, (_, i) => {
+  const y = Math.pow(rand(i + 101), 1.4) * 62;
   const k = rand(i + 7);
   return {
-    x: x.toFixed(2),
+    x: (rand(i) * 100).toFixed(2),
     y: y.toFixed(2),
-    kind: k > 0.95 ? 'spark' : k > 0.72 ? 'mid' : '',
+    kind: k > 0.94 ? 'spark' : k > 0.7 ? 'mid' : '',
     d: (4 + rand(i + 33) * 6).toFixed(2),
     delay: (rand(i + 55) * 7).toFixed(2),
-    o: ((0.35 + rand(i + 77) * 0.6) * (1 - y / 150)).toFixed(2),
+    o: ((0.4 + rand(i + 77) * 0.6) * (1 - y / 120)).toFixed(2),
   };
 });
-const motes = Array.from({ length: 22 }, (_, i) => ({
-  x: (6 + rand(i + 300) * 88).toFixed(1),
-  y: (30 + rand(i + 340) * 55).toFixed(1),
+const motes = Array.from({ length: 14 }, (_, i) => ({
+  x: (8 + rand(i + 300) * 84).toFixed(1),
+  y: (25 + rand(i + 340) * 45).toFixed(1),
   d: (12 + rand(i + 309) * 14).toFixed(1),
   delay: (-rand(i + 303) * 20).toFixed(1),
   s: (1.4 + rand(i + 307) * 2).toFixed(1),
 }));
 
-// --- The Ala-Too: three ridges by midpoint displacement, the far one with snow. ---
-const W = 1600;
+// --- The Ala-Too, by midpoint displacement: a far range with snow, two nearer ones. ---
+const W = 400;
 const ridge = (seed: number, base: number, amp: number, rough: number) => {
-  const n = 128;
+  const n = 64;
   const ys = new Array(n + 1).fill(0);
-  ys[0] = base - rand(seed) * amp * 0.4;
-  ys[n] = base - rand(seed + 1) * amp * 0.4;
+  ys[0] = base - rand(seed) * amp * 0.5;
+  ys[n] = base - rand(seed + 1) * amp * 0.5;
   let step = n,
     a = amp,
     s = seed + 2;
   while (step > 1) {
     const half = step / 2;
-    for (let i = half; i < n; i += step) {
-      ys[i] = (ys[i - half] + ys[i + half]) / 2 - (rand(s++) - 0.38) * a;
-    }
+    for (let i = half; i < n; i += step) ys[i] = (ys[i - half] + ys[i + half]) / 2 - (rand(s++) - 0.4) * a;
     step = half;
     a *= rough;
   }
   return ys.map((y, i) => [(i / n) * W, Math.round(y * 10) / 10] as const);
 };
-const toPath = (pts: readonly (readonly [number, number])[], bottom = 240) =>
-  `M0 ${bottom} ` + pts.map(([x, y]) => `L${x.toFixed(1)} ${y}`).join(' ') + ` L${W} ${bottom} Z`;
+const toPath = (pts: readonly (readonly [number, number])[]) => `M0 220 ` + pts.map(([x, y]) => `L${x.toFixed(1)} ${y}`).join(' ') + ` L${W} 220 Z`;
 const toLine = (pts: readonly (readonly [number, number])[]) => 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y}`).join(' L');
-const far = ridge(11, 205, 300, 0.6);
-const mid = ridge(23, 212, 150, 0.55);
-const near = ridge(37, 228, 60, 0.5);
-const snowLine = Math.min(...far.map(([, y]) => y)) + 46;
+const far = ridge(5, 150, 190, 0.58);
+const mid = ridge(19, 172, 90, 0.55);
+const near = ridge(41, 198, 40, 0.5);
+const peak = Math.min(...far.map(([, y]) => y));
+
+// --- The stamp: my name round the edge, the horn in the middle. ---
+const ring = 'NURMUHAMMED KANYBEKOV · BISHKEK · BUDAPEST · ';
 ---
 
 <section class="hero" id="top">
-  <div class="sky" aria-hidden="true">
-    <div class="night">
-      {
-        stars.map((s) => (
-          <i class={s.kind} style={`left:${s.x}%;top:${s.y}%;--d:${s.d}s;--delay:${s.delay}s;--o:${s.o}`} />
-        ))
-      }
-      {
-        (['urkor', 'jetigen'] as const).map((name) => {
-          const c = CONSTELLATIONS[name];
-          return (
-            <svg class={`cons cons-${name}`} viewBox={`-2 -2 ${c.w + 4} ${c.h + 4}`}>
-              {c.lines?.map(([a, b]) => (
-                <line x1={c.stars[a][0]} y1={c.stars[a][1]} x2={c.stars[b][0]} y2={c.stars[b][1]} />
-              ))}
-              {c.stars.map(([x, y, m], i) => (
-                <circle cx={x} cy={y} r={0.45 + m * 0.3} data-m={m} style={`--delay:${(rand(i + name.length * 31) * 6).toFixed(2)}s`} />
-              ))}
-            </svg>
-          );
-        })
-      }
-    </div>
-    <div class="day">
-      <span class="rays"></span>
-      {motes.map((m) => <i style={`left:${m.x}%;top:${m.y}%;--d:${m.d}s;--delay:${m.delay}s;--s:${m.s}`} />)}
-    </div>
-    <span class="glow"></span>
-  </div>
-
   <div class="inner page">
-    <div class="mark hero-item" style="--d:100ms" aria-hidden="true">
-      <svg viewBox="0 0 120 120" width="88" height="88">
-        {
-          Array.from({ length: 72 }, (_, i) => {
-            const a = (i / 72) * Math.PI * 2;
-            return (
-              <line
-                x1={60 + Math.cos(a) * 55.5}
-                y1={60 + Math.sin(a) * 55.5}
-                x2={60 + Math.cos(a) * 58.5}
-                y2={60 + Math.sin(a) * 58.5}
-                stroke="currentColor"
-                stroke-width="0.9"
-                opacity="0.8"
-              />
-            );
-          })
-        }
-        <circle cx="60" cy="60" r="53" fill="none" stroke="currentColor" stroke-width="2"></circle>
-        <g transform="translate(14 10) scale(0.92)" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
-          {HORN_PATHS.map((d) => <path d={d} />)}
-        </g>
+    <div class="words">
+      <span class="hi hero-item" style="--d:120ms"><Note text="Hi, I'm Nur" arrow="down-right" tilt={-5} /></span>
+      <h1 class="hero-item" style="--d:220ms">
+        <span class="name">{site.name}</span>
+        <em class="claim">{hero.claim}</em>
+      </h1>
+      <p class="role label hero-item" style="--d:360ms">{hero.role} · ELTE, Budapest</p>
+      <p class="intro hero-item" style="--d:460ms">{hero.intro}</p>
+      <div class="actions hero-item" style="--d:580ms">
+        <a class="caps-link" href="#work">See the work <Icon name="down" size={14} /></a>
+        <a class="caps-link" href={`mailto:${site.email}`}>Write to me <Icon name="arrow" size={14} /></a>
+      </div>
+    </div>
+
+    <figure class="window hero-item" style="--d:300ms" aria-hidden="true">
+      <div class="pane">
+        <div class="night">
+          {stars.map((s) => <i class={s.kind} style={`left:${s.x}%;top:${s.y}%;--d:${s.d}s;--delay:${s.delay}s;--o:${s.o}`} />)}
+          {
+            (['urkor', 'jetigen'] as const).map((name) => {
+              const c = CONSTELLATIONS[name];
+              return (
+                <svg class={`cons cons-${name}`} viewBox={`-2 -2 ${c.w + 4} ${c.h + 4}`}>
+                  {c.lines?.map(([a, b]) => (
+                    <line x1={c.stars[a][0]} y1={c.stars[a][1]} x2={c.stars[b][0]} y2={c.stars[b][1]} />
+                  ))}
+                  {c.stars.map(([x, y, m], i) => (
+                    <circle cx={x} cy={y} r={0.45 + m * 0.3} data-m={m} style={`--delay:${(rand(i + name.length * 31) * 6).toFixed(2)}s`} />
+                  ))}
+                </svg>
+              );
+            })
+          }
+          <svg class="moon" viewBox="-14 -14 28 28"><path d="M4 -11 A12 12 0 1 0 11 6 A9.5 9.5 0 1 1 4 -11 Z"></path></svg>
+        </div>
+        <div class="day">
+          <span class="sun"></span>
+          <span class="rays"></span>
+          {motes.map((m) => <i style={`left:${m.x}%;top:${m.y}%;--d:${m.d}s;--delay:${m.delay}s;--s:${m.s}`} />)}
+        </div>
+        <svg class="range" viewBox={`0 0 ${W} 220`} preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1={peak} x2="0" y2={peak + 90}>
+              <stop offset="0" style="stop-color: var(--snow); stop-opacity: 1"></stop>
+              <stop offset="1" style="stop-color: var(--snow); stop-opacity: 0"></stop>
+            </linearGradient>
+          </defs>
+          <path class="r-far" d={toPath(far)}></path>
+          <path d={toPath(far)} fill="url(#snow)"></path>
+          <path class="r-edge far" d={toLine(far)}></path>
+          <path class="r-mid" d={toPath(mid)}></path>
+          <path class="r-edge" d={toLine(mid)}></path>
+          <path class="r-near" d={toPath(near)}></path>
+          <path class="r-edge near" d={toLine(near)}></path>
+        </svg>
+      </div>
+      <svg class="frame" viewBox="0 0 100 130" preserveAspectRatio="none">
+        <path d="M2 130V52C2 25 24 9 50 2C76 9 98 25 98 52V130" vector-effect="non-scaling-stroke"></path>
+        <path class="in" d="M-5 134V51C-5 21 20 3 50 -5C80 3 105 21 105 51V134" vector-effect="non-scaling-stroke"></path>
       </svg>
-    </div>
 
-    <h1 class="name hero-item" style="--d:250ms">{site.name}</h1>
-    <div class="crown hero-item" style="--d:400ms" aria-hidden="true"><i></i><b></b><i></i></div>
-    <p class="role label hero-item" style="--d:480ms">{hero.role}</p>
-    <p class="line hero-item" style="--d:560ms">{hero.line}</p>
-    <p class="intro hero-item" style="--d:660ms">{hero.intro}</p>
-    <span class="sign hero-item" style="--d:740ms"><Note text="Nur" arrow="none" tilt={-6} /></span>
-    <div class="actions hero-item" style="--d:780ms">
-      <a class="caps-link" href="#work">See the work <Icon name="down" size={14} /></a>
-      <a class="caps-link" href={`mailto:${site.email}`}>Write to me <Icon name="arrow" size={14} /></a>
-    </div>
-  </div>
-
-  <div class="horizon" aria-hidden="true">
-    <svg viewBox={`0 0 ${W} 240`} preserveAspectRatio="xMidYMax slice">
-      <defs>
-        <linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1={snowLine - 46} x2="0" y2={snowLine + 70}>
-          <stop offset="0" style="stop-color: var(--snow); stop-opacity: 1"></stop>
-          <stop offset="1" style="stop-color: var(--snow); stop-opacity: 0"></stop>
-        </linearGradient>
-        <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style="stop-color: var(--bg); stop-opacity: 0"></stop>
-          <stop offset="1" style="stop-color: var(--bg); stop-opacity: 1"></stop>
-        </linearGradient>
-      </defs>
-      <path class="r-far" d={toPath(far)}></path>
-      <path d={toPath(far)} fill="url(#snow)"></path>
-      <path class="r-edge far" d={toLine(far)}></path>
-      <path class="r-mid" d={toPath(mid)}></path>
-      <path class="r-edge" d={toLine(mid)}></path>
-      <path class="r-near" d={toPath(near)}></path>
-      <path class="r-edge near" d={toLine(near)}></path>
-      <rect x="0" y="196" width={W} height="44" fill="url(#haze)"></rect>
-    </svg>
+      <span class="stamp">
+        <svg class="stamp-base" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="96"></circle>
+          <circle cx="100" cy="100" r="58" class="inner"></circle>
+          <g transform="translate(64 60) scale(0.72)" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+            {HORN_PATHS.map((d) => <path d={d} />)}
+          </g>
+        </svg>
+        <svg class="stamp-turn" viewBox="0 0 200 200">
+          <defs><path id="stamp-ring" d="M100 100m-77 0a77 77 0 1 1 154 0a77 77 0 1 1-154 0"></path></defs>
+          <text><textPath href="#stamp-ring" textLength="476" lengthAdjust="spacing">{ring}</textPath></text>
+        </svg>
+      </span>
+    </figure>
   </div>
 </section>
 
@@ -152,40 +140,115 @@ const snowLine = Math.min(...far.map(([, y]) => y)) + 46;
   .hero {
     position: relative;
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    align-items: center;
     min-height: 100vh;
     min-height: 100svh;
-    padding: calc(var(--nav-height) + 10px) 0 max(190px, 16vw);
-    text-align: center;
+    padding: calc(var(--nav-height) + 24px) 0 64px;
     isolation: isolate;
-    overflow: hidden;
   }
-
-  /* ---- Sky ---- */
-  .sky {
+  /* One light, behind the window. */
+  .hero::before {
+    content: '';
     position: absolute;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    background: radial-gradient(90% 55% at 50% 0%, var(--sky-top), transparent 75%);
-  }
-  .glow {
-    position: absolute;
-    left: 50%;
-    top: 38%;
-    width: min(760px, 120vw);
+    right: 8%;
+    top: 30%;
+    z-index: -1;
+    width: min(760px, 110vw);
     aspect-ratio: 1;
-    transform: translate(-50%, -50%);
+    transform: translate(20%, -20%);
     background: radial-gradient(closest-side, var(--glow), transparent 75%);
-    animation: breathe 9s ease-in-out infinite;
+    pointer-events: none;
   }
-  @keyframes breathe {
-    50% {
-      opacity: 0.7;
-      transform: translate(-50%, -50%) scale(1.05);
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(36px, 6vw, 96px);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .inner {
+      grid-template-columns: 1fr;
     }
   }
+
+  /* ---- Words ---- */
+  .hi {
+    display: block;
+    margin: 0 0 6px 4px;
+  }
+  .hi :global(.note) {
+    font-size: 30px;
+  }
+  h1 {
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(48px, 6.6vw, 92px);
+    line-height: 1;
+  }
+  .claim {
+    margin-top: 0.12em;
+    color: var(--accent);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 0.62em;
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+  }
+  .role {
+    margin: 26px 0 16px;
+    color: var(--text-strong);
+    letter-spacing: 0.2em;
+  }
+  .intro {
+    max-width: 34em;
+    margin: 0;
+    font-size: var(--fz-lg);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 38px;
+    margin-top: 34px;
+  }
+
+  /* ---- The window ---- */
+  .window {
+    position: relative;
+    width: min(440px, 100%);
+    margin: 0 auto;
+    aspect-ratio: 100 / 130;
+  }
+  @media (max-width: 900px) {
+    .window {
+      width: min(340px, 82%);
+      margin-top: 18px;
+    }
+  }
+  .pane {
+    --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cpath d='M2 130V52C2 25 24 9 50 2C76 9 98 25 98 52V130Z'/%3E%3C/svg%3E");
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(to bottom, var(--sky-a), var(--sky-b));
+    -webkit-mask: var(--arch) center / 100% 100% no-repeat;
+    mask: var(--arch) center / 100% 100% no-repeat;
+  }
+  .frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1;
+    pointer-events: none;
+  }
+  .frame .in {
+    stroke: var(--accent-line);
+  }
+
   .night,
   .day {
     position: absolute;
@@ -254,56 +317,63 @@ const snowLine = Math.min(...far.map(([, y]) => y)) + 46;
   }
   .cons line {
     stroke: currentColor;
-    stroke-width: 0.18;
-    opacity: 0.16;
+    stroke-width: 0.2;
+    opacity: 0.2;
   }
   .cons circle {
     fill: currentColor;
-    opacity: 0.75;
-    animation: breathe-star 7s ease-in-out var(--delay) infinite;
+    opacity: 0.8;
   }
   .cons circle[data-m='3'] {
-    opacity: 0.95;
+    opacity: 1;
     filter: drop-shadow(0 0 0.8px #fff4dc);
   }
   .cons circle[data-m='1'] {
-    opacity: 0.45;
+    opacity: 0.5;
   }
   .cons-urkor {
-    left: 11%;
-    top: 22%;
-    width: 52px;
+    left: 16%;
+    top: 30%;
+    width: 15%;
   }
   .cons-urkor circle {
     fill: #e6ecff;
   }
   .cons-jetigen {
-    right: 8%;
-    top: 16%;
-    width: 118px;
+    right: 12%;
+    top: 17%;
+    width: 34%;
   }
-  @keyframes breathe-star {
-    50% {
-      opacity: 0.4;
-    }
+  .moon {
+    position: absolute;
+    left: 44%;
+    top: 9%;
+    width: 9%;
+    fill: var(--accent-bright);
+    filter: drop-shadow(0 0 10px var(--glow));
+  }
+  .sun {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff3cf 30%, #f3d58b 55%, transparent 72%);
   }
   .rays {
     position: absolute;
     left: 50%;
-    top: 26%;
+    top: 30%;
     width: 520px;
     height: 520px;
     margin: -260px 0 0 -260px;
     border-radius: 50%;
-    background: repeating-conic-gradient(from 0deg, rgba(214, 170, 82, 0.2) 0deg 4deg, transparent 4deg 18deg);
+    background: repeating-conic-gradient(from 0deg, rgba(214, 170, 82, 0.22) 0deg 4deg, transparent 4deg 18deg);
     -webkit-mask: radial-gradient(circle, #000 8%, rgba(0, 0, 0, 0.5) 30%, transparent 68%);
     mask: radial-gradient(circle, #000 8%, rgba(0, 0, 0, 0.5) 30%, transparent 68%);
     animation: turn 180s linear infinite;
-  }
-  @keyframes turn {
-    to {
-      transform: rotate(360deg);
-    }
   }
   .day i {
     position: absolute;
@@ -331,118 +401,21 @@ const snowLine = Math.min(...far.map(([, y]) => y)) + 46;
       transform: translate3d(14px, -70px, 0);
     }
   }
-  @media (max-width: 700px) {
-    .cons-urkor {
-      left: 7%;
-      top: 13%;
-      width: 40px;
-    }
-    .cons-jetigen {
-      right: 5%;
-      top: 9%;
-      width: 84px;
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
     }
   }
-
-  /* ---- Title ---- */
-  .inner {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .mark {
-    color: var(--accent);
-    margin-bottom: 26px;
-    filter: drop-shadow(0 0 18px var(--glow));
-  }
-  .name {
-    max-width: 11ch;
-    color: var(--accent);
-    font-size: clamp(54px, 9.6vw, 120px);
-    line-height: 0.98;
-    text-shadow:
-      0 0 24px var(--bg),
-      0 0 48px var(--bg);
-  }
-  .crown {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 26px 0 18px;
-    color: var(--accent);
-  }
-  .crown i {
-    width: 64px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent));
-  }
-  .crown i:last-child {
-    background: linear-gradient(270deg, transparent, var(--accent));
-  }
-  .crown b {
-    width: 7px;
-    height: 7px;
-    border: 1px solid currentColor;
-    transform: rotate(45deg);
-  }
-  .role {
-    margin: 0 0 14px;
-    color: var(--text-strong);
-    font-size: var(--fz-md);
-    letter-spacing: 0.26em;
-  }
-  .line {
-    margin: 0 0 16px;
-    color: var(--text-strong);
-    font-size: clamp(var(--fz-lg), 2.1vw, 23px);
-    font-style: italic;
-  }
-  .intro {
-    max-width: 540px;
-    margin: 0;
-  }
-  .sign {
-    align-self: center;
-    margin: 6px 0 -4px 260px;
-    font-size: 1.3em;
-  }
-  .sign :global(.note) {
-    font-size: 34px;
-  }
-  @media (max-width: 600px) {
-    .sign {
-      margin-left: 140px;
-    }
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 14px 40px;
-    margin-top: 26px;
-  }
-
-  /* ---- The mountains ---- */
-  .horizon {
+  .range {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: -1;
-    /* Never wider than the drawing's own proportion, so the peaks are never cut. */
-    height: max(170px, 15vw);
-    pointer-events: none;
-  }
-  .horizon svg {
     width: 100%;
-    height: 100%;
+    height: 58%;
   }
   .r-far {
     fill: var(--ridge-far);
-  }
-  .r-snow {
-    fill: var(--snow);
   }
   .r-mid {
     fill: var(--ridge-mid);
@@ -455,21 +428,63 @@ const snowLine = Math.min(...far.map(([, y]) => y)) + 46;
     stroke: var(--accent);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
-    opacity: 0.32;
+    opacity: 0.35;
   }
   .r-edge.far {
-    opacity: 0.45;
+    opacity: 0.5;
   }
   .r-edge.near {
-    opacity: 0.22;
+    opacity: 0.25;
+  }
+
+  /* ---- The stamp ---- */
+  .stamp {
+    position: absolute;
+    left: -15%;
+    bottom: 6%;
+    width: 34%;
+    aspect-ratio: 1;
+    color: var(--accent);
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+  }
+  .stamp svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .stamp-base circle {
+    fill: var(--bg);
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .stamp-base circle.inner {
+    fill: none;
+    stroke-width: 1;
+    opacity: 0.7;
+  }
+  .stamp-turn {
+    animation: turn 60s linear infinite;
+  }
+  .stamp-turn text {
+    fill: currentColor;
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    letter-spacing: 0.08em;
+  }
+  @media (max-width: 900px) {
+    .stamp {
+      left: -12%;
+      width: 38%;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .night i,
-    .cons circle,
     .day i,
     .rays,
-    .glow {
+    .stamp-turn {
       animation: none;
     }
     .day i {

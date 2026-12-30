@@ -30,7 +30,9 @@ export const hero = {
   // Under the name, in italics.
   line: 'From Kyrgyzstan. Studying computer science in Budapest.',
   intro:
-    "I'm Nur. Back home my parents sell socks at Dordoi Bazaar, which is how my thesis became a shop that knows how to bargain. Most days I write Java. Some evenings I make a horror game.",
+    'Back home in Kyrgyzstan my parents sell socks at Dordoi Bazaar, which is how my thesis became a shop that knows how to bargain. Most days I write Java. Some evenings I make a horror game.',
+  // The italic gold line after the name.
+  claim: 'builds things that hold up.',
 };
 
 

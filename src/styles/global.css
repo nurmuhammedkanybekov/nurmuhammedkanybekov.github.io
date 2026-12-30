@@ -26,6 +26,8 @@
   --img-filter: none;
   --ink-hand: #d8c18e;
   --sky-top: rgba(40, 52, 92, 0.32);
+  --sky-a: #151b30;
+  --sky-b: #0d0e14;
   --ridge-far: #141417;
   --ridge-mid: #0f0f11;
   --ridge-near: #0c0c0d;
@@ -76,6 +78,8 @@
     --selection-text: #141413;
     --ink-hand: #6e5424;
     --sky-top: rgba(255, 228, 168, 0.55);
+    --sky-a: #f6e3b4;
+    --sky-b: #f3eee4;
     --ridge-far: #e6e1d5;
     --ridge-mid: #ece8df;
     --ridge-near: #f1eee7;
@@ -102,6 +106,8 @@
   --selection-text: #141413;
   --ink-hand: #6e5424;
   --sky-top: rgba(255, 228, 168, 0.55);
+  --sky-a: #f6e3b4;
+  --sky-b: #f3eee4;
   --ridge-far: #e6e1d5;
   --ridge-mid: #ece8df;
   --ridge-near: #f1eee7;
