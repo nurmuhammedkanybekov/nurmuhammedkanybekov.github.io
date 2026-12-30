@@ -11,6 +11,7 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="page">
     <HornBand />
+    <p class="thanks">Thanks for reading. <span>Nur</span></p>
     <div class="row">
       <p class="colophon">
         Set in Oranienbaum and Source Serif 4. Drawn in Nurissimo, the style I made for tdJamaat: the ram's horn of the shyrdak, the stars
@@ -35,6 +36,21 @@ const year = new Date().getFullYear();
 <style>
   .footer {
     padding: 0 0 40px;
+  }
+  .thanks {
+    margin: 30px 0 0;
+    color: var(--ink-hand);
+    font-family: var(--font-hand);
+    font-size: 30px;
+    line-height: 1.1;
+    text-align: center;
+    transform: rotate(-2deg);
+  }
+  .thanks span {
+    display: inline-block;
+    margin-left: 10px;
+    font-size: 1.3em;
+    transform: rotate(-6deg);
   }
   .row {
     display: flex;

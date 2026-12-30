@@ -79,6 +79,7 @@ const personLd = {
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <div class="yarn" aria-hidden="true"><span class="thread"></span><span class="ball"></span></div>
     <div id="root">
       <Header isHome={isHome} hasNotes={hasNotes} hasResume={hasResume} />
       <main id="main">
@@ -97,6 +98,9 @@ const personLd = {
         const y = window.scrollY;
         root.classList.toggle('is-at-top', y < 10);
         root.classList.toggle('is-scrolled', y >= 10);
+        // The yarn unwinds as you read.
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        root.style.setProperty('--yarn', max > 200 ? Math.min(1, y / max).toFixed(4) : '0');
       };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
