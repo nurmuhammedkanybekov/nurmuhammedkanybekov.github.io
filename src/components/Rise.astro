@@ -1,0 +1,23 @@
+---
+// Splits text into words that rise from behind a mask when their parent
+// gets .is-visible (or, in the hero, when the page is ready).
+interface Props {
+  text: string;
+  delay?: number;
+}
+const { text, delay = 0 } = Astro.props;
+const words = text.split(' ');
+---
+
+<span class="rise-words" aria-label={text} style={`--rise-delay:${delay}ms`}
+  >{
+    words.map((w, i) => (
+      <>
+        <span class="rise" aria-hidden="true">
+          <span style={`--w:${i}`}>{w}</span>
+        </span>
+        {i < words.length - 1 && ' '}
+      </>
+    ))
+  }</span
+>

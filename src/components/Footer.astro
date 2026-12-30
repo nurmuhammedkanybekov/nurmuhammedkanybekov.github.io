@@ -6,6 +6,7 @@ interface Props {
   hasResume?: boolean;
 }
 const year = new Date().getFullYear();
+const [first, ...rest] = site.name.split(' ');
 ---
 
 <footer class="footer">
@@ -28,13 +29,34 @@ const year = new Date().getFullYear();
         }
       </ul>
     </div>
-    <p class="label copy">© {year} {site.name} · Budapest</p>
+  </div>
+
+  <p class="giant" aria-hidden="true">
+    <span>{first}</span>
+    <span>{rest.join(' ')}</span>
+  </p>
+
+  <div class="page base">
+    <span class="label">© {year} {site.name}</span>
+    <span class="label">Budapest <time data-clock-foot>--:--</time></span>
+    <a class="label top" href="#top">Back to top</a>
   </div>
 </footer>
 
+<script>
+  const t = document.querySelector<HTMLElement>('[data-clock-foot]');
+  if (t) {
+    const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Budapest' });
+    const tick = () => (t.textContent = fmt.format(new Date()));
+    tick();
+    setInterval(tick, 20000);
+  }
+</script>
+
 <style>
   .footer {
-    padding: 0 0 40px;
+    overflow: hidden;
+    padding-bottom: 28px;
   }
   .row {
     display: flex;
@@ -62,8 +84,53 @@ const year = new Date().getFullYear();
   .links a:hover {
     color: var(--accent);
   }
-  .copy {
-    margin: 22px 0 0;
+
+  /* The name, set as large as the page allows, fading into the floor. */
+  .giant {
+    display: flex;
+    justify-content: center;
+    gap: 0.22em;
+    margin: clamp(40px, 7vw, 90px) 0 0;
+    font-family: var(--font-display);
+    /* Sized so both words fill the width without running off it. */
+    font-size: 8.4vw;
+    line-height: 0.82;
+    white-space: nowrap;
+    color: transparent;
+    background: linear-gradient(to bottom, var(--heading) 10%, color-mix(in srgb, var(--heading) 0%, transparent) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    opacity: 0.16;
+    user-select: none;
+  }
+  :global([data-theme-resolved='light']) .giant {
+    opacity: 0.2;
+  }
+  .base {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin-top: 18px;
+    padding-top: 16px;
+    background: linear-gradient(var(--border), var(--border)) no-repeat center top / calc(100% - 2 * var(--gutter)) 1px;
+  }
+  .base .label {
     font-size: var(--fz-xs);
+  }
+  .base time {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .top:hover {
+    color: var(--accent);
+  }
+  @media (max-width: 600px) {
+    .giant {
+      flex-direction: column;
+      align-items: center;
+      font-size: 13.5vw;
+      line-height: 0.9;
+    }
   }
 </style>

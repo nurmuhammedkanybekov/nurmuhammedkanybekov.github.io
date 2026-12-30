@@ -1,4 +1,5 @@
 ---
+import Rise from './Rise.astro';
 // A section opens the same way every time: a small-caps eyebrow, the title,
 // and a gold rule that runs out to a diamond.
 interface Props {
@@ -12,7 +13,7 @@ const { eyebrow, title, id } = Astro.props;
 <header class="head reveal">
   <p class="label label-gold">{eyebrow}</p>
   <div class="row">
-    <h2 id={id}>{title}</h2>
+    <h2 id={id}><Rise text={title} /></h2>
     <div class="rule" aria-hidden="true"></div>
   </div>
 </header>
@@ -33,6 +34,14 @@ const { eyebrow, title, id } = Astro.props;
     flex: none;
     max-width: 100%;
     font-size: clamp(40px, 6vw, 66px);
+  }
+  :global(html.js) .rule {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 1.4s var(--slow) 0.25s;
+  }
+  :global(html.js) .is-visible .rule {
+    transform: none;
   }
   .rule {
     flex: 1;

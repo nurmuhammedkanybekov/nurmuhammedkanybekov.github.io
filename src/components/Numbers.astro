@@ -1,0 +1,180 @@
+---
+import { numbers, stack } from '../data/site';
+---
+
+<section id="numbers" class="numbers" aria-label="In numbers">
+  <ul class="grid page">
+    {
+      numbers.map((n, i) => (
+        <li class="cell reveal" style={`--reveal-delay:${i * 90}ms`}>
+          <span class="value" data-count={n.value}>
+            <span class="digits">{n.value}</span>
+            <span class="suffix">{n.suffix}</span>
+          </span>
+          <span class="what">{n.label}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      {
+        [0, 1].map(() => (
+          <span class="set">
+            {stack.map((s) => (
+              <>
+                <span class="word">{s}</span>
+                <i />
+              </>
+            ))}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  // Count up once, when the band comes into view.
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els = document.querySelectorAll<HTMLElement>('[data-count]');
+  const run = (el: HTMLElement) => {
+    const target = Number(el.dataset.count);
+    const out = el.querySelector<HTMLElement>('.digits');
+    if (!out || reduced) return;
+    const t0 = performance.now();
+    const dur = 1600;
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 4);
+      out.textContent = String(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    out.textContent = '0';
+    requestAnimationFrame(step);
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            run(e.target as HTMLElement);
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.6 },
+    );
+    els.forEach((el) => io.observe(el));
+  }
+</script>
+
+<style>
+  .numbers {
+    padding-top: clamp(40px, 6vw, 72px);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+  }
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 34px 28px 30px;
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border);
+  }
+  .cell + .cell {
+    border-left: 1px solid var(--border);
+  }
+  .cell:first-child {
+    padding-left: 0;
+  }
+  .value {
+    display: flex;
+    align-items: baseline;
+    color: var(--heading);
+    font-family: var(--font-display);
+    font-size: clamp(54px, 6.4vw, 84px);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .suffix {
+    color: var(--accent);
+    font-size: 0.6em;
+    margin-left: 4px;
+  }
+  .what {
+    max-width: 15em;
+    color: var(--text);
+    font-size: var(--fz-sm);
+    line-height: 1.45;
+  }
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cell:nth-child(3) {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .cell:nth-child(n + 3) {
+      border-top: 0;
+    }
+  }
+  @media (max-width: 420px) {
+    .cell {
+      padding: 26px 16px 22px;
+    }
+  }
+
+  /* A slow line of the tools I use, set in the display face. */
+  .marquee {
+    position: relative;
+    overflow: hidden;
+    margin-top: clamp(48px, 7vw, 88px);
+    padding: 18px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    -webkit-mask: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    mask: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: slide 60s linear infinite;
+  }
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+  .set {
+    display: flex;
+    align-items: center;
+  }
+  .word {
+    padding: 0 30px;
+    color: var(--text-strong);
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.4vw, 44px);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .set i {
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--accent);
+    transform: rotate(45deg);
+  }
+  @keyframes slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      animation: none;
+    }
+  }
+</style>

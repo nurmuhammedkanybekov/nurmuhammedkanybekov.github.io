@@ -33,7 +33,20 @@ export const hero = {
     'I build the parts of software that people rely on without seeing: APIs, data models, access rules, compilers. I like problems that are a little too hard for me, and I like to finish them.',
   // The three things you are doing now, shown under the intro.
   now: ['Research assistant, ELTE', 'Teaching assistant, Algorithms', 'Co-organizer, GDG Budapest'],
+  // The status line at the top of the page.
+  status: 'Open to internships and graduate roles',
 };
+
+// The numbers band under the hero. They count up when they come into view.
+export const numbers = [
+  { value: 386, suffix: '', label: 'unit tests keep Remnant playable' },
+  { value: 96, suffix: '%', label: "line coverage on Ak&Ven's backend" },
+  { value: 87, suffix: '+', label: 'hours of audio through my research pipeline' },
+  { value: 950, suffix: '+', label: 'people at the events I organized' },
+];
+
+// The slow line of words between sections.
+export const stack = ['Java', 'Spring Boot', 'PostgreSQL', 'TypeScript', 'React', 'C', 'LLVM', 'Python', 'Three.js', 'WebRTC', 'Docker', 'Terraform'];
 
 export type Fact = { label: string; value: string };
 
@@ -54,13 +67,12 @@ export const work: Work[] = [
     eyebrow: 'BSc thesis · ELTE · 2026',
     dek: "An online shop and stock system for my parents' sock stall at Dordoi Bazaar, with a chat assistant that can bargain but can never go below the owners' limit.",
     body: [
-      'At a bazaar people expect to bargain, so the shop does too. A language model is good at conversation, but it cannot be trusted with money. Here it only proposes a price. A small deterministic PolicyValidator decides what the customer gets, and checks it again at checkout.',
-      'In a recorded run with a live model and 16 simulated customers, a prompt injection among them, no price went below the limit. The same system runs the stall: stock with a full history, reservations, deliveries to four countries and hand-over at the container.',
+      'A language model is good at conversation but cannot be trusted with money, so here it only proposes. A small deterministic PolicyValidator decides what the customer gets. In a recorded run with 16 simulated customers, a prompt injection among them, no price went below the limit.',
     ],
     facts: [
       { label: 'Built with', value: 'Java 17, Spring Boot 3.5, PostgreSQL 16, React 18, TypeScript' },
-      { label: 'Size', value: '115 endpoints in 21 feature packages. English, Russian and Kyrgyz' },
-      { label: 'Tests', value: '285 backend (96% line coverage), 217 frontend, 29 end-to-end steps in three browsers' },
+      { label: 'Size', value: '115 endpoints. English, Russian and Kyrgyz' },
+      { label: 'Tests', value: '285 backend at 96% coverage, 217 frontend, end-to-end in 3 browsers' },
     ],
     image: '/work/akven.webp',
     caption: 'The home page. The socks are drawn in code until the family has its own photographs.',
@@ -71,13 +83,12 @@ export const work: Work[] = [
     eyebrow: 'Game · plays in the browser',
     dek: 'A first-person survival horror game set in a sealed Soviet station under the Tian Shan, written in TypeScript and Three.js with no game engine.',
     body: [
-      'I made it to learn what backend work never touches: real-time rendering, game AI, 3D audio, networking and performance. The creatures, the levels, the music and the acoustics of every room are generated in code.',
-      'Up to three people play together over WebRTC, with voice chat that the creatures can hear. Saves are kept in the cloud, and there is a leaderboard for each level.',
+      'I made it to learn what backend work never touches: real-time rendering, game AI, 3D audio and networking. The creatures, levels, music and the acoustics of every room are generated in code. Up to three people play together over WebRTC, with voice chat the creatures can hear.',
     ],
     facts: [
       { label: 'Built with', value: 'TypeScript, Three.js, WebRTC, Web Audio, Firebase' },
       { label: 'Size', value: '17 levels in two parts, 11 kinds of creature, 4 endings' },
-      { label: 'Tests', value: '386 unit tests: collision, pathfinding, creature AI, level validation' },
+      { label: 'Tests', value: '386 unit tests, from collision to creature AI' },
     ],
     image: '/work/remnant.webp',
     caption: 'The main menu. Object 9, Tian Shan, 2.4 km down.',
@@ -91,8 +102,7 @@ export const work: Work[] = [
     eyebrow: 'Personal app · in daily use',
     dek: 'A companion for prayer, the Quran and dhikr that began as something small for a circle of friends and became the page we open first in the morning.',
     body: [
-      'Prayer times are worked out on the device. The Quran, with its meaning in Kyrgyz, Russian or English, opens without a connection. An account only keeps your counts the same on every device.',
-      'I wrote its design system, Nurissimo, which this site follows too. Its display face had no Kyrgyz letters, so I drew ң, ө and ү from its own shapes.',
+      'Prayer times are worked out on the device and the Quran opens without a connection. I wrote its design system, Nurissimo, which this site follows too, and drew the Kyrgyz letters ң, ө and ү its display face was missing.',
     ],
     facts: [
       { label: 'Built with', value: 'React, TypeScript, Vite, Tailwind CSS, Supabase' },

@@ -6,10 +6,11 @@ import { path } from '../data/site';
 <section id="experience" class="page">
   <SectionHead eyebrow="Experience" title="Where I work" />
 
-  <ol class="entries">
+  <ol class="entries" data-timeline>
+    <li class="track" aria-hidden="true"><span class="fill"></span></li>
     {
       path.map((job, i) => (
-        <li class:list={['entry', 'reveal', { current: job.current }]} style={`--reveal-delay:${i * 60}ms`}>
+        <li class:list={['entry', 'reveal', { current: job.current }]} style={`--reveal-delay:${i * 60}ms`} data-entry>
           <div class="when">
             <span class="mark" aria-hidden="true" />
             <span class="label">{job.range}</span>
@@ -48,12 +49,71 @@ import { path } from '../data/site';
   </ol>
 </section>
 
+<script>
+  // The gold line draws down as you read, and lights each diamond it reaches.
+  const list = document.querySelector<HTMLElement>('[data-timeline]');
+  const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-entry]'));
+  if (list) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = list.getBoundingClientRect();
+      const reach = window.innerHeight * 0.62 - r.top;
+      const fill = Math.max(0, Math.min(r.height, reach));
+      list.style.setProperty('--fill', `${fill}px`);
+      entries.forEach((e) => e.classList.toggle('lit', e.offsetTop + 22 <= fill));
+    };
+    const on = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    update();
+  }
+</script>
+
 <style>
   .entries {
+    --rail: calc(13rem + 20px);
+    position: relative;
     list-style: none;
     border-top: 1px solid var(--border-strong);
   }
+  .track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--rail);
+    width: 1px;
+    background: var(--border);
+  }
+  .fill {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--fill, 0px);
+    background: linear-gradient(to bottom, var(--accent-line), var(--accent));
+  }
+  .fill::after {
+    content: '';
+    position: absolute;
+    left: -2px;
+    bottom: -3px;
+    width: 5px;
+    height: 5px;
+    background: var(--accent-bright);
+    transform: rotate(45deg);
+    box-shadow: 0 0 12px 2px var(--glow);
+  }
+  @media (max-width: 760px) {
+    .entries {
+      --rail: 4px;
+    }
+  }
   .entry {
+    position: relative;
     display: grid;
     grid-template-columns: 13rem minmax(0, 1fr);
     gap: 10px 40px;
@@ -63,6 +123,7 @@ import { path } from '../data/site';
   @media (max-width: 760px) {
     .entry {
       grid-template-columns: 1fr;
+      padding-left: 30px;
     }
   }
   .when {
@@ -72,16 +133,23 @@ import { path } from '../data/site';
     align-self: start;
     padding-top: 12px;
   }
-  /* Diamond: filled for what is now, outlined for what was. */
+  /* The diamond sits on the rail: outlined until the gold line reaches it. */
   .mark {
-    flex: none;
-    width: 8px;
-    height: 8px;
+    position: absolute;
+    left: calc(var(--rail) - 5px);
+    top: calc(clamp(30px, 4vw, 44px) + 14px);
+    z-index: 1;
+    width: 11px;
+    height: 11px;
     border: 1px solid var(--accent);
-    transform: rotate(45deg);
+    background: var(--bg);
+    transform: rotate(45deg) scale(0.85);
+    transition: background-color 0.5s ease, transform 0.5s var(--ease), box-shadow 0.5s ease;
   }
-  .current .mark {
+  .lit .mark {
     background: var(--accent);
+    transform: rotate(45deg) scale(1);
+    box-shadow: 0 0 0 5px var(--accent-tint);
   }
   .current .when .label {
     color: var(--accent);

@@ -2,79 +2,188 @@
 import Ornament from './Ornament.astro';
 import Icon from './Icon.astro';
 import { site, hero } from '../data/site';
-const [first, ...rest] = site.name.split(' ');
+const lines = [site.name.split(' ')[0], site.name.split(' ').slice(1).join(' ')];
+let c = 0;
 ---
 
-<section class="hero" id="top">
+<section class="hero" id="top" data-hero>
   <div class="light" aria-hidden="true"></div>
   <div class="medallion" aria-hidden="true"><Ornament kind="medallion" class="draw" /></div>
 
+  <div class="status page hero-item" style="--d:100ms">
+    <span class="pulse" aria-hidden="true"></span>
+    <span class="label">{hero.status}</span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="label">Budapest <time data-clock>--:--</time></span>
+  </div>
+
   <div class="inner page">
-    <p class="role label label-gold hero-item" style="--d:150ms">{hero.role}</p>
-    <h1 class="name hero-item" style="--d:300ms">
-      <span>{first}</span>
-      <span>{rest.join(' ')}</span>
+    <p class="role label label-gold hero-item" style="--d:250ms">{hero.role}</p>
+    <h1 class="name" aria-label={site.name}>
+      {
+        lines.map((line) => (
+          <span class="line" aria-hidden="true">
+            {[...line].map((ch) => (
+              <span class="ch" style={`--c:${c++}`}>
+                {ch}
+              </span>
+            ))}
+          </span>
+        ))
+      }
     </h1>
-    <div class="divider hero-item" style="--d:500ms" aria-hidden="true"><span></span><i></i><span></span></div>
-    <p class="line hero-item" style="--d:600ms">{hero.line}</p>
-    <p class="intro hero-item" style="--d:720ms">{hero.intro}</p>
-    <div class="actions hero-item" style="--d:860ms">
+    <div class="divider hero-item" style="--d:1000ms" aria-hidden="true"><span></span><i></i><span></span></div>
+    <p class="line-it hero-item" style="--d:1100ms">{hero.line}</p>
+    <p class="intro hero-item" style="--d:1200ms">{hero.intro}</p>
+    <div class="actions hero-item" style="--d:1320ms">
       <a class="caps-link" href="#work">Selected work <Icon name="down" size={14} /></a>
       <a class="caps-link" href={`mailto:${site.email}`}>Write to me <Icon name="arrow" size={14} /></a>
     </div>
   </div>
 
-  <div class="now page hero-item" style="--d:1000ms">
+  <div class="now page hero-item" style="--d:1450ms">
     <span class="label">Now</span>
     <ul>
       {hero.now.map((n) => <li>{n}</li>)}
     </ul>
   </div>
+  <a class="cue" href="#numbers" aria-label="Scroll down"><span></span></a>
 </section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const clock = document.querySelector<HTMLElement>('[data-clock]');
+
+  // Budapest time, minute by minute.
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Budapest' });
+    const tick = () => (clock.textContent = fmt.format(new Date()));
+    tick();
+    setInterval(tick, 20000);
+  }
+
+  // The light follows the pointer; the medallion drifts against it and turns with the scroll.
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (hero && !reduced) {
+    let tx = 0.5,
+      ty = 0.42,
+      x = tx,
+      y = ty,
+      visible = true,
+      raf = 0;
+    const start = performance.now();
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    if (fine) {
+      hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        tx = (e.clientX - r.left) / r.width;
+        ty = (e.clientY - r.top) / r.height;
+      });
+      hero.addEventListener('pointerleave', () => {
+        tx = 0.5;
+        ty = 0.42;
+      });
+    }
+    const frame = (now: number) => {
+      x += (tx - x) * 0.06;
+      y += (ty - y) * 0.06;
+      const turn = (now - start) * 0.0009 + window.scrollY * 0.05;
+      hero.style.setProperty('--mx', `${(x * 100).toFixed(2)}%`);
+      hero.style.setProperty('--my', `${(y * 100).toFixed(2)}%`);
+      hero.style.setProperty('--dx', `${((0.5 - x) * 36).toFixed(2)}px`);
+      hero.style.setProperty('--dy', `${((0.42 - y) * 36).toFixed(2)}px`);
+      hero.style.setProperty('--turn', `${turn.toFixed(2)}deg`);
+      raf = visible ? requestAnimationFrame(frame) : 0;
+    };
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(frame);
+    }).observe(hero);
+  }
+</script>
 
 <style>
   .hero {
+    --mx: 50%;
+    --my: 42%;
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     min-height: 100vh;
     min-height: 100svh;
-    padding: calc(var(--nav-height) + 40px) 0 0;
+    padding: calc(var(--nav-height) + 18px) 0 0;
     text-align: center;
     isolation: isolate;
   }
 
-  /* One light, behind the name. */
+  /* One light. It follows the pointer, slowly. */
   .light {
     position: absolute;
-    left: 50%;
-    top: 44%;
+    inset: 0;
     z-index: -1;
-    width: min(900px, 130vw);
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(closest-side, var(--glow), transparent 72%);
+    background: radial-gradient(560px circle at var(--mx) var(--my), var(--glow), transparent 70%);
     pointer-events: none;
   }
   .medallion {
+    --size: min(860px, 130vw);
     position: absolute;
     left: 50%;
-    top: 44%;
+    top: 47%;
     z-index: -1;
-    width: min(820px, 128vw);
+    width: var(--size);
     aspect-ratio: 1;
-    margin: calc(min(820px, 128vw) / -2) 0 0 calc(min(820px, 128vw) / -2);
-    opacity: 0.2;
-    animation: turn 420s linear infinite;
+    margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+    opacity: 0.22;
+    transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--turn, 0deg));
     pointer-events: none;
   }
   :global([data-theme-resolved='light']) .medallion {
-    opacity: 0.26;
+    opacity: 0.28;
   }
-  @keyframes turn {
+
+  .status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .status .label {
+    font-size: var(--fz-xs);
+    letter-spacing: 0.18em;
+    color: var(--text-strong);
+  }
+  .status time {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .sep {
+    width: 18px;
+    height: 1px;
+    background: var(--border-strong);
+  }
+  .pulse {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    transform: rotate(45deg);
+  }
+  .pulse::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--accent);
+    animation: pulse 2.6s var(--slow) infinite;
+  }
+  @keyframes pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.9;
+    }
     to {
-      transform: rotate(360deg);
+      transform: scale(3.2);
+      opacity: 0;
     }
   }
 
@@ -82,19 +191,43 @@ const [first, ...rest] = site.name.split(' ');
     display: flex;
     flex-direction: column;
     align-items: center;
+    margin-top: auto;
+    margin-bottom: auto;
+    padding-top: 40px;
+    padding-bottom: 10px;
   }
   .role {
     margin: 0 0 22px;
     font-size: var(--fz-md);
-    letter-spacing: 0.24em;
+    letter-spacing: 0.26em;
   }
+
+  /* The name rises letter by letter from behind its own baseline. */
   .name {
     display: flex;
     flex-direction: column;
-    font-size: clamp(54px, 10.5vw, 128px);
+    font-size: clamp(52px, 11vw, 136px);
     line-height: 0.98;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.005em;
   }
+  .line {
+    display: block;
+    overflow: hidden;
+    padding: 0 0.04em 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .ch {
+    display: inline-block;
+  }
+  :global(html.js) .ch {
+    transform: translateY(108%);
+    transition: transform 1.2s var(--slow);
+    transition-delay: calc(var(--c) * 32ms + 300ms);
+  }
+  :global(html.js body.is-ready) .ch {
+    transform: none;
+  }
+
   .divider {
     display: flex;
     align-items: center;
@@ -117,7 +250,7 @@ const [first, ...rest] = site.name.split(' ');
     border: 1px solid currentColor;
     transform: rotate(45deg);
   }
-  .line {
+  .line-it {
     margin: 0 0 18px;
     color: var(--text-strong);
     font-size: clamp(var(--fz-lg), 2.2vw, 24px);
@@ -126,14 +259,13 @@ const [first, ...rest] = site.name.split(' ');
   .intro {
     max-width: 560px;
     margin: 0;
-    color: var(--text);
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 14px 40px;
-    margin-top: 38px;
+    margin-top: 36px;
   }
 
   .now {
@@ -141,9 +273,8 @@ const [first, ...rest] = site.name.split(' ');
     align-items: center;
     justify-content: center;
     gap: 22px;
-    margin-top: auto;
-    padding-top: 56px;
-    padding-bottom: 34px;
+    padding-top: 36px;
+    padding-bottom: 72px;
   }
   .now ul {
     display: flex;
@@ -168,6 +299,32 @@ const [first, ...rest] = site.name.split(' ');
     background: var(--accent);
     transform: rotate(45deg);
   }
+
+  /* A thin line with a bead running down it. */
+  .cue {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 1px;
+    height: 54px;
+    overflow: hidden;
+    background: var(--border-strong);
+  }
+  .cue span {
+    position: absolute;
+    left: -2px;
+    top: -10px;
+    width: 5px;
+    height: 10px;
+    background: var(--accent);
+    animation: cue 2.2s var(--slow) infinite;
+  }
+  @keyframes cue {
+    to {
+      transform: translateY(70px);
+    }
+  }
+
   @media (max-width: 700px) {
     .now {
       flex-direction: column;
@@ -176,6 +333,18 @@ const [first, ...rest] = site.name.split(' ');
     .now ul {
       flex-direction: column;
       align-items: center;
+    }
+    .status .sep {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .ch {
+      transform: none;
+    }
+    .cue span,
+    .pulse::after {
+      animation: none;
     }
   }
 </style>

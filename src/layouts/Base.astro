@@ -97,6 +97,8 @@ const personLd = {
         const y = window.scrollY;
         root.classList.toggle('is-at-top', y < 10);
         root.classList.toggle('is-scrolled', y >= 10);
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        root.style.setProperty('--progress', max > 0 ? (y / max).toFixed(4) : '0');
       };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
@@ -136,6 +138,27 @@ const personLd = {
       window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => {
         if (e.matches) setMenu(false);
       });
+
+      // --- The nav marks the section you are reading ---
+      const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav]')).filter((a) => a.dataset.nav);
+      const sections = navLinks.map((a) => document.getElementById(a.dataset.nav!)).filter(Boolean) as HTMLElement[];
+      if (sections.length && 'IntersectionObserver' in window) {
+        const seen = new Map<string, boolean>();
+        const so = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+            const current = sections.find((s) => seen.get(s.id));
+            navLinks.forEach((a) => {
+              const on = !!current && a.dataset.nav === current.id;
+              a.classList.toggle('active', on);
+              if (on) a.setAttribute('aria-current', 'location');
+              else a.removeAttribute('aria-current');
+            });
+          },
+          { rootMargin: '-45% 0px -50% 0px' },
+        );
+        sections.forEach((s) => so.observe(s));
+      }
 
       // --- Reveal as things come into view ---
       const revealEls = document.querySelectorAll<HTMLElement>('.reveal');

@@ -1,8 +1,9 @@
 ---
 import SectionHead from './SectionHead.astro';
+import Rise from './Rise.astro';
 import Icon from './Icon.astro';
 import { work } from '../data/site';
-const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <section id="work" class="page">
@@ -11,44 +12,48 @@ const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   <div class="leaves">
     {
       work.map((p, i) => (
-        <article class="leaf" aria-labelledby={`work-${i}`}>
-          <figure class="plate reveal">
-            <div class="frame">
-              <img src={p.image} alt={p.caption} width="1400" height="875" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-            </div>
-            <figcaption>
-              <span class="label">Plate {numerals[i]}</span>
-              <span class="cap">{p.caption}</span>
-            </figcaption>
-          </figure>
+        <article class="leaf" data-leaf aria-labelledby={`work-${i}`}>
+          <div class="panel">
+            <a class="plate" href={p.links[0].url} target="_blank" rel="noopener" data-plate aria-label={`${p.links[0].label} ${p.title}`}>
+              <span class="frame">
+                <img src={p.image} alt="" width="1400" height="875" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+              </span>
+              <span class="cursor label" aria-hidden="true">
+                {p.links[0].label} <Icon name="out" size={13} />
+              </span>
+            </a>
 
-          <div class="text reveal" style="--reveal-delay:120ms">
-            <p class="eyebrow label label-gold">
-              <span class="num">{numerals[i]}</span>
-              {p.eyebrow}
-            </p>
-            <h3 id={`work-${i}`}>{p.title}</h3>
-            <p class="dek">{p.dek}</p>
-            <div class="body">
+            <div class="text reveal">
+              <div class="meta">
+                <span class="count label">
+                  {pad(i + 1)} <span>/ {pad(work.length)}</span>
+                </span>
+                <span class="label label-gold">{p.eyebrow}</span>
+              </div>
+              <h3 id={`work-${i}`}>
+                <Rise text={p.title} />
+              </h3>
+              <p class="dek">{p.dek}</p>
               {p.body.map((para) => (
-                <p>{para}</p>
+                <p class="body">{para}</p>
               ))}
-            </div>
-            <dl class="facts">
-              {p.facts.map((f) => (
-                <div>
-                  <dt class="label">{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div class="links">
-              {p.links.map((l) => (
-                <a class="caps-link" href={l.url} target="_blank" rel="noopener">
-                  {l.label}
-                  <Icon name="out" size={14} />
-                </a>
-              ))}
+              <dl class="facts">
+                {p.facts.map((f) => (
+                  <div>
+                    <dt class="label">{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div class="links">
+                {p.links.map((l) => (
+                  <a class="caps-link" href={l.url} target="_blank" rel="noopener">
+                    {l.label}
+                    <Icon name="out" size={14} />
+                  </a>
+                ))}
+              </div>
+              <p class="caption">{p.caption}</p>
             </div>
           </div>
         </article>
@@ -57,50 +62,120 @@ const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   </div>
 </section>
 
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Stacked plates: as the next project slides over, the one beneath recedes.
+  const leaves = Array.from(document.querySelectorAll<HTMLElement>('[data-leaf]'));
+  const stacking = window.matchMedia('(min-width: 1024px) and (min-height: 760px)');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const on = stacking.matches && !reduced;
+    const vh = window.innerHeight;
+    leaves.forEach((leaf, i) => {
+      const next = leaves[i + 1];
+      if (!on || !next) {
+        leaf.style.removeProperty('--p');
+        return;
+      }
+      const stuck = leaf.getBoundingClientRect().top;
+      const p = Math.min(1, Math.max(0, 1 - (next.getBoundingClientRect().top - stuck) / (vh * 0.85)));
+      leaf.style.setProperty('--p', p.toFixed(3));
+    });
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+
+  // A label that follows the pointer over a screenshot.
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-plate]').forEach((plate) => {
+      plate.addEventListener('pointermove', (e) => {
+        const r = plate.getBoundingClientRect();
+        plate.style.setProperty('--cx', `${e.clientX - r.left}px`);
+        plate.style.setProperty('--cy', `${e.clientY - r.top}px`);
+      });
+    });
+  }
+</script>
+
 <style>
   .leaf {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 0 clamp(28px, 4vw, 56px);
-    align-items: start;
-    padding: clamp(48px, 7vw, 88px) 0;
+    --p: 0;
+    padding: clamp(40px, 6vw, 72px) 0;
     border-top: 1px solid var(--border);
   }
   .leaf:first-child {
     padding-top: 0;
     border-top: 0;
   }
-  .plate {
-    grid-column: 1 / 8;
-    margin: 0;
-    position: sticky;
-    top: calc(var(--nav-height) + 28px);
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(28px, 4vw, 60px);
+    align-items: center;
   }
-  .text {
-    grid-column: 8 / -1;
+  .leaf:nth-child(even) .panel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
   .leaf:nth-child(even) .plate {
-    grid-column: 6 / -1;
-    grid-row: 1;
-  }
-  .leaf:nth-child(even) .text {
-    grid-column: 1 / 6;
-    grid-row: 1;
+    order: 2;
   }
   @media (max-width: 900px) {
-    .leaf,
-    .leaf:nth-child(even) {
-      display: block;
+    .leaf:nth-child(even) .panel,
+    .panel {
+      grid-template-columns: 1fr;
     }
-    .plate {
-      position: static;
-      margin-bottom: 34px;
+    .leaf:nth-child(even) .plate {
+      order: 0;
     }
   }
 
-  /* An engraved plate: an outer hairline, a gold inner hairline, the picture. */
+  /* On a large screen the projects stack: each pins, the next covers it. */
+  @media (min-width: 1024px) and (min-height: 760px) {
+    .leaf {
+      position: sticky;
+      top: calc(var(--nav-height) + 10px);
+      display: flex;
+      align-items: center;
+      min-height: calc(100vh - var(--nav-height) - 20px);
+      padding: 28px 0;
+      background: var(--bg);
+      border-top: 1px solid var(--border-strong);
+    }
+    .leaf:first-child {
+      padding-top: 28px;
+      border-top: 1px solid var(--border-strong);
+    }
+    .leaf + .leaf {
+      margin-top: 18vh;
+    }
+    .panel {
+      width: 100%;
+      transform-origin: 50% 0;
+      transform: scale(calc(1 - var(--p) * 0.06));
+      opacity: calc(1 - var(--p) * 0.65);
+      filter: blur(calc(var(--p) * 1.5px));
+      will-change: transform, opacity;
+    }
+  }
+
+  /* The screenshot, in an engraved plate. */
+  .plate {
+    position: relative;
+    display: block;
+  }
   .frame {
     position: relative;
+    display: block;
+    overflow: hidden;
     padding: 9px;
     border: 1px solid var(--border-strong);
     background: var(--bg-raised);
@@ -117,63 +192,90 @@ const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
     height: auto;
     aspect-ratio: 16 / 10;
     object-fit: cover;
+    transition: transform 1.4s var(--slow);
   }
-  figcaption {
-    display: flex;
-    gap: 14px;
-    align-items: baseline;
-    margin-top: 14px;
-    color: var(--muted);
-    font-size: var(--fz-sm);
-    font-style: italic;
-    line-height: 1.5;
+  .plate:hover img {
+    transform: scale(1.035);
   }
-  figcaption .label {
-    flex: none;
-    font-style: normal;
-    color: var(--accent);
-  }
-
-  .eyebrow {
+  .cursor {
+    position: absolute;
+    left: var(--cx, 50%);
+    top: var(--cy, 50%);
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 0 0 12px;
+    gap: 8px;
+    padding: 9px 14px 10px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: var(--fz-xs);
+    letter-spacing: 0.18em;
+    white-space: nowrap;
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.35s var(--ease);
+    pointer-events: none;
   }
-  .num {
-    font-family: var(--font-display);
-    font-variant-caps: normal;
-    letter-spacing: 0.04em;
-    font-size: 20px;
+  @media (pointer: fine) {
+    .plate {
+      cursor: none;
+    }
+    .plate:hover .cursor {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
   }
-  .num::after {
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .count {
+    color: var(--heading);
+    font-variant-numeric: tabular-nums;
+  }
+  .count span {
+    color: var(--muted);
+  }
+  .meta .label-gold::before {
     content: '';
     display: inline-block;
     width: 22px;
     height: 1px;
-    margin-left: 12px;
+    margin-right: 14px;
     vertical-align: middle;
     background: var(--accent-line);
   }
   h3 {
-    font-size: clamp(42px, 5vw, 60px);
+    font-size: clamp(44px, 5.2vw, 68px);
   }
   .dek {
-    margin: 16px 0 22px;
+    margin: 14px 0 16px;
     color: var(--text-strong);
     font-size: var(--fz-xl);
     font-style: italic;
-    line-height: 1.45;
+    line-height: 1.42;
   }
   .body {
-    margin-bottom: 28px;
+    margin-bottom: 22px;
+    font-size: var(--fz-md);
   }
   .facts {
-    margin-bottom: 26px;
+    margin-bottom: 22px;
+  }
+  .facts :global(dd) {
+    font-size: var(--fz-sm);
   }
   .links {
     display: flex;
     flex-wrap: wrap;
     gap: 10px 32px;
+  }
+  .caption {
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: var(--fz-xs);
+    font-style: italic;
   }
 </style>

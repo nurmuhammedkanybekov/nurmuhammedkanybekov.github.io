@@ -19,6 +19,7 @@ const links = [
 ];
 ---
 
+<div class="progress" aria-hidden="true"></div>
 <header class="site-header">
   <div class="bar page">
     <a href="/" class="brand" aria-label={`${site.name}, home`}>
@@ -31,7 +32,7 @@ const links = [
         {
           links.map((link) => (
             <li>
-              <a class="label" href={link.url}>
+              <a class="label" href={link.url} data-nav={link.url.split('#')[1] || ''}>
                 {link.name}
               </a>
             </li>
@@ -168,6 +169,10 @@ const links = [
   .nav a:hover {
     color: var(--accent);
   }
+  .nav a.active {
+    color: var(--heading);
+  }
+  .nav a.active::after,
   .nav a:hover::after {
     transform: translateX(-50%) rotate(45deg) scale(1);
   }
