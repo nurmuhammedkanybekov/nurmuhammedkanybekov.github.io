@@ -1,18 +1,19 @@
 ---
 import HornBand from './HornBand.astro';
-// A section opens as a page does in tdJamaat: a centered title, a line under it, the band of horns.
+// A section opens with a word in my hand above it, the title with its last word in italic gold,
+// and the band of horns under it, as the pages of tdJamaat do.
 interface Props {
   title: string;
-  sub?: string;
-  eyebrow?: string;
+  hand?: string;
 }
-const { title, sub, eyebrow } = Astro.props;
+const { title, hand } = Astro.props;
+const words = title.split(' ');
+const last = words.pop();
 ---
 
 <header class="title reveal">
-  {eyebrow && <p class="label label-gold">{eyebrow}</p>}
-  <h2>{title}</h2>
-  {sub && <p class="sub">{sub}</p>}
+  {hand && <p class="hand">{hand}</p>}
+  <h2>{words.join(' ')} <em>{last}</em></h2>
   <HornBand class="band" />
 </header>
 
@@ -21,16 +22,24 @@ const { title, sub, eyebrow } = Astro.props;
     margin: 0 auto clamp(40px, 6vw, 64px);
     text-align: center;
   }
-  .title .label {
-    margin: 0 0 12px;
+  .hand {
+    display: inline-block;
+    margin: 0 0 2px;
+    color: var(--ink-hand);
+    font-family: var(--font-hand);
+    font-size: 27px;
+    line-height: 1;
+    transform: rotate(-3deg);
   }
   h2 {
-    font-size: clamp(40px, 6vw, 62px);
+    font-size: clamp(42px, 6.2vw, 66px);
   }
-  .sub {
-    margin: 12px 0 0;
-    color: var(--text);
-    font-size: var(--fz-md);
+  h2 em {
+    color: var(--accent);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.92em;
+    letter-spacing: -0.01em;
   }
   .band {
     margin-top: 22px;
