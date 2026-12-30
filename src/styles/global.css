@@ -397,6 +397,7 @@ html.js body.is-ready .hero-item {
   width: calc(6px + var(--p) * (100% - 12px));
   background: repeating-linear-gradient(-62deg, var(--accent-bright) 0 2px, var(--accent) 2px 4px, #8a6a2c 4px 5px);
   border-radius: 0 2px 2px 0;
+  opacity: min(1, calc(var(--p) * 60));
 }
 .yarn .ball {
   position: absolute;
