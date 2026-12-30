@@ -1,0 +1,192 @@
+---
+// tdJamaat draws the prayer times as the sun's path across the day.
+// Here is today's path over Budapest, worked out on your device with the NOAA formulas.
+// The part already travelled is gold; nothing is lit ahead of where the sun is.
+const cx = 300,
+  base = 196,
+  rx = 236,
+  ry = 150;
+---
+
+<figure class="sun" data-sun>
+  <div class="head">
+    <p class="label">Today over Budapest</p>
+    <p class="now"><span data-phase>Daylight</span> <span class="t" data-now>--:--</span></p>
+    <p class="left" data-left>&nbsp;</p>
+  </div>
+
+  <svg viewBox="0 0 600 250" class="arc" aria-hidden="true">
+    <defs>
+      <radialGradient id="sun-glow">
+        <stop offset="0" stop-color="var(--accent-bright)" stop-opacity="0.55"></stop>
+        <stop offset="1" stop-color="var(--accent-bright)" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+    <line x1="20" y1={base} x2="580" y2={base} class="horizon"></line>
+    <path class="ahead" d={`M${cx - rx} ${base} A${rx} ${ry} 0 0 1 ${cx + rx} ${base}`} pathLength="1"></path>
+    <path class="done" d={`M${cx - rx} ${base} A${rx} ${ry} 0 0 1 ${cx + rx} ${base}`} pathLength="1" data-done></path>
+    <circle cx={cx - rx} cy={base} r="5" class="dot"></circle>
+    <circle cx={cx} cy={base - ry} r="5" class="dot"></circle>
+    <circle cx={cx + rx} cy={base} r="5" class="dot"></circle>
+    <text x={cx - rx} y={base + 26} class="name">Sunrise</text>
+    <text x={cx - rx} y={base + 46} class="time" data-rise>--:--</text>
+    <text x={cx} y={base - ry - 30} class="name">Noon</text>
+    <text x={cx} y={base - ry - 12} class="time" data-noon>--:--</text>
+    <text x={cx + rx} y={base + 26} class="name">Sunset</text>
+    <text x={cx + rx} y={base + 46} class="time" data-set>--:--</text>
+    <g data-body transform={`translate(${cx} ${base - ry})`}>
+      <circle r="34" fill="url(#sun-glow)"></circle>
+      <circle r="9" class="body"></circle>
+    </g>
+    <g data-moon transform={`translate(${cx} ${base - 70})`} style="display:none">
+      <path d="M4 -11 A12 12 0 1 0 11 6 A9.5 9.5 0 1 1 4 -11 Z" class="moon"></path>
+    </g>
+  </svg>
+  <figcaption>The prayer-times page of tdJamaat draws the day this way. This one is today's, live.</figcaption>
+</figure>
+
+<script>
+  const LAT = 47.4979,
+    LON = 19.0402;
+  const rad = Math.PI / 180;
+  // Sunrise, solar noon and sunset in minutes after 00:00 UTC (NOAA general solar position).
+  const solar = (d: Date) => {
+    const start = Date.UTC(d.getUTCFullYear(), 0, 0);
+    const n = Math.floor((d.getTime() - start) / 864e5);
+    const g = ((2 * Math.PI) / 365) * (n - 1);
+    const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const dec =
+      0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    const ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(LAT * rad) * Math.cos(dec)) - Math.tan(LAT * rad) * Math.tan(dec)) / rad;
+    return { rise: 720 - 4 * (LON + ha) - eq, noon: 720 - 4 * LON - eq, set: 720 - 4 * (LON - ha) - eq };
+  };
+  const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Budapest' });
+  const dur = (m: number) => {
+    const h = Math.floor(m / 60),
+      mm = Math.round(m % 60);
+    return h ? `${h} h ${mm} min` : `${mm} min`;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-sun]').forEach((root) => {
+    const q = (s: string) => root.querySelector<SVGElement & HTMLElement>(s)!;
+    const cx = 300,
+      base = 196,
+      rx = 236,
+      ry = 150;
+    const draw = () => {
+      const now = new Date();
+      const day0 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      const s = solar(now);
+      const at = (m: number) => fmt.format(new Date(day0 + m * 6e4));
+      q('[data-rise]').textContent = at(s.rise);
+      q('[data-noon]').textContent = at(s.noon);
+      q('[data-set]').textContent = at(s.set);
+      q('[data-now]').textContent = fmt.format(now);
+      const m = (now.getTime() - day0) / 6e4;
+      const p = (m - s.rise) / (s.set - s.rise);
+      const day = p >= 0 && p <= 1;
+      q('[data-done]').style.strokeDashoffset = String(1 - Math.min(1, Math.max(0, p)));
+      q('[data-body]').style.display = day ? '' : 'none';
+      q('[data-moon]').style.display = day ? 'none' : '';
+      root.classList.toggle('is-night', !day);
+      if (day) {
+        const a = Math.PI * (1 - p);
+        q('[data-body]').setAttribute('transform', `translate(${(cx + rx * Math.cos(a)).toFixed(1)} ${(base - ry * Math.sin(a)).toFixed(1)})`);
+        q('[data-phase]').textContent = 'Daylight';
+        q('[data-left]').textContent = `${dur(s.set - m)} of light left`;
+      } else {
+        const next = m < s.rise ? s.rise - m : s.rise + 1440 - m;
+        q('[data-phase]').textContent = 'Night';
+        q('[data-left]').textContent = `The sun rises in ${dur(next)}`;
+      }
+    };
+    draw();
+    setInterval(draw, 30000);
+  });
+</script>
+
+<style>
+  .sun {
+    margin: 0;
+    padding: clamp(22px, 4vw, 34px) clamp(10px, 3vw, 30px) 22px;
+    border-top: 1px solid var(--accent-line);
+    border-bottom: 1px solid var(--accent-line);
+    background: radial-gradient(70% 80% at 50% 30%, var(--accent-tint), transparent 75%);
+    text-align: center;
+  }
+  .head .label {
+    margin: 0 0 6px;
+  }
+  .now {
+    margin: 0;
+    color: var(--heading);
+    font-family: var(--font-display);
+    font-size: clamp(34px, 5vw, 46px);
+    line-height: 1.1;
+  }
+  .now .t {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .left {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .arc {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    margin: 6px auto 0;
+    overflow: visible;
+  }
+  .horizon {
+    stroke: var(--border-strong);
+    stroke-width: 1;
+  }
+  .ahead {
+    fill: none;
+    stroke: var(--accent-line);
+    stroke-width: 1.4;
+    stroke-dasharray: 0.004 0.012;
+  }
+  .done {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.2s var(--slow);
+  }
+  .dot {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 1.4;
+  }
+  .body {
+    fill: var(--accent-bright);
+  }
+  .moon {
+    fill: var(--accent);
+  }
+  text {
+    text-anchor: middle;
+    font-family: var(--font-serif);
+  }
+  .name {
+    fill: var(--muted);
+    font-size: 15px;
+  }
+  .time {
+    fill: var(--heading);
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+  }
+  figcaption {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: var(--fz-sm);
+    font-style: italic;
+  }
+</style>

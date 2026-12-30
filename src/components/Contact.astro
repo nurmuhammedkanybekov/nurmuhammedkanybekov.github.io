@@ -1,7 +1,7 @@
 ---
 import Ornament from './Ornament.astro';
 import Icon from './Icon.astro';
-import Rise from './Rise.astro';
+import HornBand from './HornBand.astro';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { site, contact } from '../data/site';
@@ -12,8 +12,8 @@ const hasResume = existsSync(join(process.cwd(), 'public', site.resumePath));
   <div class="medallion" aria-hidden="true"><Ornament kind="medallion" /></div>
   <div class="reveal">
     <p class="label label-gold">Contact</p>
-    <h2><Rise text={contact.heading} /></h2>
-    <div class="divider" aria-hidden="true"><span></span><i></i><span></span></div>
+    <h2>{contact.heading}</h2>
+    <HornBand class="band" />
     <p class="text">{contact.text}</p>
     <div class="mail">
       <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
@@ -80,6 +80,10 @@ const hasResume = existsSync(join(process.cwd(), 'public', site.resumePath));
   }
   h2 {
     font-size: clamp(48px, 8vw, 92px);
+  }
+  .contact :global(.band) {
+    max-width: 520px;
+    margin: 22px auto 26px;
   }
   .divider {
     display: flex;

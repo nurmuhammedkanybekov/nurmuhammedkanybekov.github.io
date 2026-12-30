@@ -31,22 +31,8 @@ export const hero = {
   line: 'Computer science at ELTE, Budapest. From Kyrgyzstan.',
   intro:
     'I build the parts of software that people rely on without seeing: APIs, data models, access rules, compilers. I like problems that are a little too hard for me, and I like to finish them.',
-  // The three things you are doing now, shown under the intro.
-  now: ['Research assistant, ELTE', 'Teaching assistant, Algorithms', 'Co-organizer, GDG Budapest'],
-  // The status line at the top of the page.
-  status: 'Open to internships and graduate roles',
 };
 
-// The numbers band under the hero. They count up when they come into view.
-export const numbers = [
-  { value: 386, suffix: '', label: 'unit tests keep Remnant playable' },
-  { value: 96, suffix: '%', label: "line coverage on Ak&Ven's backend" },
-  { value: 87, suffix: '+', label: 'hours of audio through my research pipeline' },
-  { value: 950, suffix: '+', label: 'people at the events I organized' },
-];
-
-// The slow line of words between sections.
-export const stack = ['Java', 'Spring Boot', 'PostgreSQL', 'TypeScript', 'React', 'C', 'LLVM', 'Python', 'Three.js', 'WebRTC', 'Docker', 'Terraform'];
 
 export type Fact = { label: string; value: string };
 
@@ -58,6 +44,8 @@ export type Work = {
   facts: Fact[];
   image: string; // in public/
   caption: string;
+  // The drawn piece that shows what the project does.
+  specimen: 'bargain' | 'torch' | 'sun';
   links: { label: string; url: string }[];
 };
 
@@ -75,6 +63,7 @@ export const work: Work[] = [
       { label: 'Tests', value: '285 backend at 96% coverage, 217 frontend, end-to-end in 3 browsers' },
     ],
     image: '/work/akven.webp',
+    specimen: 'bargain',
     caption: 'The home page. The socks are drawn in code until the family has its own photographs.',
     links: [{ label: 'Source', url: 'https://github.com/nurmuhammedkanybekov/akven-v2' }],
   },
@@ -91,6 +80,7 @@ export const work: Work[] = [
       { label: 'Tests', value: '386 unit tests, from collision to creature AI' },
     ],
     image: '/work/remnant.webp',
+    specimen: 'torch',
     caption: 'The main menu. Object 9, Tian Shan, 2.4 km down.',
     links: [
       { label: 'Play', url: 'https://nurmuhammedkanybekov.github.io/remnant/' },
@@ -109,6 +99,7 @@ export const work: Work[] = [
       { label: 'Works', value: 'Offline, as an installable app, in light and dark' },
     ],
     image: '/work/tdjamaat.webp',
+    specimen: 'sun',
     caption: 'The opening page at night, under a slowly turning medallion.',
     links: [
       { label: 'Open', url: 'https://tdjamaat.vercel.app/' },

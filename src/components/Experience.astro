@@ -1,10 +1,10 @@
 ---
-import SectionHead from './SectionHead.astro';
+import Title from './Title.astro';
 import { path } from '../data/site';
 ---
 
 <section id="experience" class="page">
-  <SectionHead eyebrow="Experience" title="Where I work" />
+  <Title eyebrow="Experience" title="Where I work" sub="Research, teaching, and the developer community in Budapest." />
 
   <ol class="entries" data-timeline>
     <li class="track" aria-hidden="true"><span class="fill"></span></li>
@@ -76,6 +76,9 @@ import { path } from '../data/site';
 </script>
 
 <style>
+  #experience {
+    max-width: calc(940px + var(--gutter) * 2);
+  }
   .entries {
     --rail: calc(13rem + 20px);
     position: relative;

@@ -97,8 +97,6 @@ const personLd = {
         const y = window.scrollY;
         root.classList.toggle('is-at-top', y < 10);
         root.classList.toggle('is-scrolled', y >= 10);
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        root.style.setProperty('--progress', max > 0 ? (y / max).toFixed(4) : '0');
       };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });

@@ -4,22 +4,27 @@ import { more } from '../data/site';
 ---
 
 <section class="more page" aria-labelledby="more-title">
-  <div class="intro reveal">
+  <header class="head reveal">
     <h3 id="more-title">Also</h3>
     <p>Smaller things, each built to learn one idea properly.</p>
-  </div>
+  </header>
 
-  <ol class="ledger">
+  <ol class="list">
     {
       more.map((p, i) => (
-        <li class="reveal" style={`--reveal-delay:${i * 50}ms`}>
+        <li class="reveal">
           <a href={p.url} target="_blank" rel="noopener">
-            <span class="title">
-              {p.title}
-              {p.note && <span class="note label label-gold">{p.note}</span>}
+            <span class="num" aria-hidden="true">
+              <span>{i + 1}</span>
             </span>
-            <span class="desc">{p.description}</span>
-            <span class="tech label">{p.tech}</span>
+            <span class="main">
+              <span class="title">
+                {p.title}
+                {p.note && <span class="note label label-gold">{p.note}</span>}
+              </span>
+              <span class="desc">{p.description}</span>
+              <span class="tech label">{p.tech}</span>
+            </span>
             <span class="go" aria-hidden="true">
               <Icon name="out" size={16} />
             </span>
@@ -32,50 +37,80 @@ import { more } from '../data/site';
 
 <style>
   .more {
-    padding-top: clamp(40px, 6vw, 72px);
+    max-width: calc(760px + var(--gutter) * 2);
   }
-  .intro {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 6px 24px;
-    margin-bottom: 26px;
+  .head {
+    margin: clamp(80px, 11vw, 130px) 0 22px;
+    text-align: center;
   }
-  .intro h3 {
-    font-size: clamp(32px, 4vw, 42px);
+  .head h3 {
+    font-size: clamp(36px, 5vw, 46px);
   }
-  .intro p {
-    margin: 0;
+  .head p {
+    margin: 8px 0 0;
     color: var(--muted);
     font-style: italic;
   }
-  .ledger {
+  .list {
     list-style: none;
-    border-top: 1px solid var(--border-strong);
+    border-top: 1px solid var(--accent-line);
   }
-  .ledger li {
+  .list li {
     border-bottom: 1px solid var(--border);
   }
-  .ledger a {
+  .list a {
     display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr) 13rem 24px;
-    gap: 6px 32px;
-    align-items: baseline;
-    padding: 22px 6px;
-    transition: background-color 0.3s ease;
+    grid-template-columns: 44px minmax(0, 1fr) 20px;
+    gap: 18px;
+    align-items: start;
+    padding: 22px 4px;
   }
-  .ledger a:hover {
-    background-color: var(--accent-tint);
+  .list a:hover {
     color: inherit;
+  }
+  .num {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .num::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border: 1px solid var(--accent-line);
+    transform: rotate(45deg);
+    transition: border-color 0.3s ease, background-color 0.3s ease;
+  }
+  .num span {
+    position: relative;
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 17px;
+  }
+  .list a:hover .num::before {
+    border-color: var(--accent);
+    background: var(--accent-tint);
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
   .title {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 14px;
     color: var(--heading);
     font-family: var(--font-display);
-    font-size: 27px;
+    font-size: 28px;
     line-height: 1.15;
+    transition: color 0.25s ease;
+  }
+  .list a:hover .title {
+    color: var(--accent);
   }
   .note {
     font-family: var(--font-serif);
@@ -87,35 +122,17 @@ import { more } from '../data/site';
     line-height: 1.55;
   }
   .tech {
+    margin-top: 2px;
     font-size: var(--fz-xs);
     letter-spacing: 0.12em;
   }
   .go {
-    align-self: center;
+    padding-top: 10px;
     color: var(--muted);
     transition: transform 0.3s var(--ease), color 0.3s ease;
   }
-  .ledger a:hover .go {
+  .list a:hover .go {
     color: var(--accent);
-    transform: translate(3px, -3px);
-  }
-  .ledger a:hover .title {
-    color: var(--accent);
-  }
-  @media (max-width: 960px) {
-    .ledger a {
-      grid-template-columns: minmax(0, 1fr) 24px;
-    }
-    .title {
-      grid-column: 1;
-    }
-    .go {
-      grid-column: 2;
-      grid-row: 1;
-    }
-    .desc,
-    .tech {
-      grid-column: 1 / -1;
-    }
+    transform: translate(2px, -2px);
   }
 </style>

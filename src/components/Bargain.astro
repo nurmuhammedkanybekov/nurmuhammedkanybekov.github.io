@@ -1,0 +1,263 @@
+---
+// Ak&Ven's idea, small enough to try: the assistant proposes, the PolicyValidator decides.
+// Numbers follow the shop's own example: $5.00 a pair, the owners allow 15%.
+const price = 5;
+const limit = 15;
+const max = 60;
+const ticks = Array.from({ length: max / 5 + 1 }, (_, i) => i * 5);
+---
+
+<figure class="bargain" data-bargain data-price={price} data-limit={limit} data-max={max}>
+  <div class="talk">
+    <p class="who label">Customer</p>
+    <p class="said">Can you do <b data-ask-text>50%</b> off?</p>
+  </div>
+
+  <div class="gauge">
+    <div class="scale" aria-hidden="true">
+      <span class="allowed" style={`width:${(limit / max) * 100}%`}></span>
+      <span class="wall" style={`left:${(limit / max) * 100}%`}>
+        <span class="wall-label label">Owners' limit</span>
+      </span>
+      {
+        ticks.map((t) => (
+          <span class:list={['tick', { major: t % 10 === 0 }]} style={`left:${(t / max) * 100}%`}>
+            {t % 10 === 0 && <span class="tick-n">{t}%</span>}
+          </span>
+        ))
+      }
+      <span class="clamp" data-clamp></span>
+      <span class="marker ask" data-ask-mark title="What the assistant proposed"></span>
+      <span class="marker got" data-got-mark title="What the PolicyValidator allowed"></span>
+    </div>
+    <label class="sr-only" for="ask">Discount the customer asks for</label>
+    <input id="ask" class="range" type="range" min="0" max={max} step="1" value="50" data-ask />
+  </div>
+
+  <dl class="steps">
+    <div>
+      <dt class="label">The assistant proposes</dt>
+      <dd data-proposed>50%</dd>
+    </div>
+    <div>
+      <dt class="label">The PolicyValidator allows</dt>
+      <dd class="gold" data-allowed>15%</dd>
+    </div>
+    <div class="offer">
+      <dt class="label">The offer</dt>
+      <dd>
+        <span class="now" data-offer>$4.25</span>
+        <s>${price.toFixed(2)}</s>
+      </dd>
+    </div>
+  </dl>
+  <figcaption>Drag to ask for more. The model never sees the limit, and the price never goes below it.</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bargain]').forEach((root) => {
+    const price = Number(root.dataset.price);
+    const limit = Number(root.dataset.limit);
+    const max = Number(root.dataset.max);
+    const input = root.querySelector<HTMLInputElement>('[data-ask]')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const render = () => {
+      const ask = Number(input.value);
+      const got = Math.min(ask, limit);
+      q('[data-ask-text]').textContent = `${ask}%`;
+      q('[data-proposed]').textContent = `${ask}%`;
+      q('[data-allowed]').textContent = `${got}%`;
+      q('[data-offer]').textContent = `$${(price * (1 - got / 100)).toFixed(2)}`;
+      q('[data-ask-mark]').style.left = `${(ask / max) * 100}%`;
+      q('[data-got-mark]').style.left = `${(got / max) * 100}%`;
+      const clamp = q('[data-clamp]');
+      clamp.style.left = `${(got / max) * 100}%`;
+      clamp.style.width = `${(Math.max(0, ask - got) / max) * 100}%`;
+      root.classList.toggle('held', ask > limit);
+    };
+    input.addEventListener('input', render);
+    render();
+  });
+</script>
+
+<style>
+  .bargain {
+    margin: 0;
+    padding: clamp(24px, 4vw, 36px) clamp(18px, 4vw, 40px) 26px;
+    border-top: 1px solid var(--accent-line);
+    border-bottom: 1px solid var(--accent-line);
+    background: linear-gradient(to bottom, var(--accent-tint), transparent 70%);
+  }
+  .talk {
+    text-align: center;
+  }
+  .who {
+    margin: 0 0 4px;
+  }
+  .said {
+    margin: 0;
+    color: var(--heading);
+    font-family: var(--font-display);
+    font-size: clamp(28px, 4vw, 38px);
+    line-height: 1.2;
+  }
+  .said b {
+    font-weight: 400;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gauge {
+    position: relative;
+    margin: 34px 4px 8px;
+    height: 64px;
+  }
+  .scale {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 22px;
+    height: 1px;
+    background: var(--border-strong);
+  }
+  .allowed {
+    position: absolute;
+    left: 0;
+    top: -1px;
+    height: 3px;
+    background: linear-gradient(to right, var(--accent-line), var(--accent));
+  }
+  .wall {
+    position: absolute;
+    top: -22px;
+    width: 1px;
+    height: 46px;
+    background: var(--accent);
+  }
+  .wall-label {
+    position: absolute;
+    left: 8px;
+    top: -6px;
+    white-space: nowrap;
+    color: var(--accent);
+    font-size: var(--fz-xs);
+  }
+  .tick {
+    position: absolute;
+    top: 4px;
+    width: 1px;
+    height: 5px;
+    background: var(--border-strong);
+  }
+  .tick.major {
+    height: 8px;
+  }
+  .tick-n {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--muted);
+    font-size: var(--fz-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .clamp {
+    position: absolute;
+    top: -9px;
+    height: 0;
+    border-top: 1px dashed var(--muted);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .held .clamp {
+    opacity: 1;
+  }
+  .marker {
+    position: absolute;
+    top: -14px;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    transform: rotate(45deg);
+    transition: left 0.18s var(--slow);
+  }
+  .marker.ask {
+    border: 1px solid var(--text-strong);
+    background: var(--bg);
+  }
+  .marker.got {
+    top: -5px;
+    width: 13px;
+    height: 13px;
+    margin-left: -6.5px;
+    background: var(--accent);
+    box-shadow: 0 0 0 5px var(--accent-tint);
+  }
+  .range {
+    position: absolute;
+    inset: 0 -6px;
+    width: calc(100% + 12px);
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  .range:focus-visible + * {
+    outline: none;
+  }
+  .gauge:has(.range:focus-visible) {
+    outline: 1px solid var(--accent);
+    outline-offset: 8px;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 18px 0 0;
+    border-top: 1px solid var(--border);
+  }
+  .steps > div {
+    padding: 14px 10px 0;
+    text-align: center;
+  }
+  .steps > div + div {
+    border-left: 1px solid var(--border);
+  }
+  .steps dt {
+    font-size: var(--fz-xs);
+  }
+  .steps dd {
+    margin: 4px 0 0;
+    color: var(--heading);
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps .gold,
+  .offer .now {
+    color: var(--accent);
+  }
+  .offer s {
+    margin-left: 6px;
+    color: var(--muted);
+    font-size: 18px;
+  }
+  figcaption {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: var(--fz-sm);
+    font-style: italic;
+    text-align: center;
+  }
+  @media (max-width: 520px) {
+    .steps dd {
+      font-size: 24px;
+    }
+    .offer s {
+      display: block;
+      margin: 0;
+      font-size: 15px;
+    }
+  }
+</style>

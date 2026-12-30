@@ -1,281 +1,229 @@
 ---
-import SectionHead from './SectionHead.astro';
-import Rise from './Rise.astro';
+import Title from './Title.astro';
 import Icon from './Icon.astro';
+import Bargain from './Bargain.astro';
+import Flashlight from './Flashlight.astro';
+import SunPath from './SunPath.astro';
+import { HORN_PATHS } from '../lib/drawing';
 import { work } from '../data/site';
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <section id="work" class="page">
-  <SectionHead eyebrow="Selected work" title="Things I've built" />
+  <Title eyebrow="Selected work" title="Things I've built" sub="Three projects, each with the one idea that holds it up, drawn so you can try it." />
 
-  <div class="leaves">
-    {
-      work.map((p, i) => (
-        <article class="leaf" data-leaf aria-labelledby={`work-${i}`}>
-          <div class="panel">
-            <a class="plate" href={p.links[0].url} target="_blank" rel="noopener" data-plate aria-label={`${p.links[0].label} ${p.title}`}>
-              <span class="frame">
-                <img src={p.image} alt="" width="1400" height="875" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-              </span>
-              <span class="cursor label" aria-hidden="true">
-                {p.links[0].label} <Icon name="out" size={13} />
-              </span>
-            </a>
-
-            <div class="text reveal">
-              <div class="meta">
-                <span class="count label">
-                  {pad(i + 1)} <span>/ {pad(work.length)}</span>
-                </span>
-                <span class="label label-gold">{p.eyebrow}</span>
-              </div>
-              <h3 id={`work-${i}`}>
-                <Rise text={p.title} />
-              </h3>
-              <p class="dek">{p.dek}</p>
-              {p.body.map((para) => (
-                <p class="body">{para}</p>
+  {
+    work.map((p, i) => (
+      <>
+        {i > 0 && (
+          <div class="divider" aria-hidden="true">
+            <span />
+            <svg viewBox="0 0 100 100" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              {HORN_PATHS.map((d) => (
+                <path d={d} />
               ))}
-              <dl class="facts">
-                {p.facts.map((f) => (
-                  <div>
-                    <dt class="label">{f.label}</dt>
-                    <dd>{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div class="links">
-                {p.links.map((l) => (
-                  <a class="caps-link" href={l.url} target="_blank" rel="noopener">
-                    {l.label}
-                    <Icon name="out" size={14} />
-                  </a>
-                ))}
-              </div>
-              <p class="caption">{p.caption}</p>
-            </div>
+            </svg>
+            <span />
+          </div>
+        )}
+        <article class="project" aria-labelledby={`work-${i}`}>
+          <header class="head reveal">
+            <span class="num" aria-hidden="true">
+              <span>{i + 1}</span>
+            </span>
+            <p class="label label-gold">{p.eyebrow}</p>
+            <h3 id={`work-${i}`}>{p.title}</h3>
+            <p class="dek">{p.dek}</p>
+          </header>
+
+          <div class="specimen reveal">
+            {p.specimen === 'bargain' && <Bargain />}
+            {p.specimen === 'torch' && <Flashlight src={p.image} alt={p.caption} href={p.links[0].url} />}
+            {p.specimen === 'sun' && <SunPath />}
+          </div>
+
+          <div class="col reveal">
+            {p.body.map((para) => (
+              <p class="body">{para}</p>
+            ))}
+            <dl class="facts">
+              {p.facts.map((f) => (
+                <div>
+                  <dt class="label">{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {p.specimen !== 'torch' && (
+            <figure class="plate reveal">
+              <span class="frame">
+                <img src={p.image} alt={p.caption} width="1400" height="875" loading="lazy" decoding="async" />
+                <span class="corners" aria-hidden="true">
+                  {[0, 90, 180, 270].map((r) => (
+                    <svg viewBox="0 0 60 60" style={`transform:rotate(${r}deg)`} class={`c c${r}`}>
+                      <path d="M6 54 L6 24 C6 12 14 6 26 6 L54 6" />
+                      <path d="M6 30 C6 20 12 16 20 16 C28 16 30 24 25 28 C21 31 16 28 18 24" />
+                    </svg>
+                  ))}
+                </span>
+              </span>
+              <figcaption>{p.caption}</figcaption>
+            </figure>
+          )}
+
+          <div class="links reveal">
+            {p.links.map((l) => (
+              <a class="caps-link" href={l.url} target="_blank" rel="noopener">
+                {l.label}
+                <Icon name="out" size={14} />
+              </a>
+            ))}
           </div>
         </article>
-      ))
-    }
-  </div>
+      </>
+    ))
+  }
 </section>
 
-<script>
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Stacked plates: as the next project slides over, the one beneath recedes.
-  const leaves = Array.from(document.querySelectorAll<HTMLElement>('[data-leaf]'));
-  const stacking = window.matchMedia('(min-width: 1024px) and (min-height: 760px)');
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    const on = stacking.matches && !reduced;
-    const vh = window.innerHeight;
-    leaves.forEach((leaf, i) => {
-      const next = leaves[i + 1];
-      if (!on || !next) {
-        leaf.style.removeProperty('--p');
-        return;
-      }
-      const stuck = leaf.getBoundingClientRect().top;
-      const p = Math.min(1, Math.max(0, 1 - (next.getBoundingClientRect().top - stuck) / (vh * 0.85)));
-      leaf.style.setProperty('--p', p.toFixed(3));
-    });
-  };
-  const onScroll = () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(update);
-    }
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  update();
-
-  // A label that follows the pointer over a screenshot.
-  if (window.matchMedia('(pointer: fine)').matches) {
-    document.querySelectorAll<HTMLElement>('[data-plate]').forEach((plate) => {
-      plate.addEventListener('pointermove', (e) => {
-        const r = plate.getBoundingClientRect();
-        plate.style.setProperty('--cx', `${e.clientX - r.left}px`);
-        plate.style.setProperty('--cy', `${e.clientY - r.top}px`);
-      });
-    });
-  }
-</script>
-
 <style>
-  .leaf {
-    --p: 0;
-    padding: clamp(40px, 6vw, 72px) 0;
-    border-top: 1px solid var(--border);
+  .project {
+    max-width: 860px;
+    margin: 0 auto;
   }
-  .leaf:first-child {
-    padding-top: 0;
-    border-top: 0;
+  .head {
+    max-width: 680px;
+    margin: 0 auto 34px;
+    text-align: center;
   }
-  .panel {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(28px, 4vw, 60px);
-    align-items: center;
-  }
-  .leaf:nth-child(even) .panel {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-  .leaf:nth-child(even) .plate {
-    order: 2;
-  }
-  @media (max-width: 900px) {
-    .leaf:nth-child(even) .panel,
-    .panel {
-      grid-template-columns: 1fr;
-    }
-    .leaf:nth-child(even) .plate {
-      order: 0;
-    }
-  }
-
-  /* On a large screen the projects stack: each pins, the next covers it. */
-  @media (min-width: 1024px) and (min-height: 760px) {
-    .leaf {
-      position: sticky;
-      top: calc(var(--nav-height) + 10px);
-      display: flex;
-      align-items: center;
-      min-height: calc(100vh - var(--nav-height) - 20px);
-      padding: 28px 0;
-      background: var(--bg);
-      border-top: 1px solid var(--border-strong);
-    }
-    .leaf:first-child {
-      padding-top: 28px;
-      border-top: 1px solid var(--border-strong);
-    }
-    .leaf + .leaf {
-      margin-top: 18vh;
-    }
-    .panel {
-      width: 100%;
-      transform-origin: 50% 0;
-      transform: scale(calc(1 - var(--p) * 0.06));
-      opacity: calc(1 - var(--p) * 0.65);
-      filter: blur(calc(var(--p) * 1.5px));
-      will-change: transform, opacity;
-    }
-  }
-
-  /* The screenshot, in an engraved plate. */
-  .plate {
+  /* The number in a diamond, as tdJamaat numbers the surahs. */
+  .num {
     position: relative;
-    display: block;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 16px;
+  }
+  .num::before,
+  .num::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--accent);
+    transform: rotate(45deg);
+  }
+  .num::after {
+    inset: 11px;
+    border-color: var(--accent-line);
+  }
+  .num span {
+    position: relative;
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 19px;
+    line-height: 1;
+  }
+  .head .label {
+    margin: 0 0 8px;
+  }
+  h3 {
+    font-size: clamp(46px, 6.4vw, 72px);
+  }
+  .dek {
+    margin: 14px 0 0;
+    color: var(--text-strong);
+    font-size: var(--fz-xl);
+    font-style: italic;
+    line-height: 1.45;
+  }
+
+  .specimen {
+    margin: 0 auto 36px;
+  }
+
+  .col {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .body {
+    margin-bottom: 24px;
+  }
+  .facts dd {
+    font-size: var(--fz-md);
+  }
+
+  .plate {
+    max-width: 760px;
+    margin: 40px auto 0;
   }
   .frame {
     position: relative;
     display: block;
-    overflow: hidden;
-    padding: 9px;
+    padding: 14px;
     border: 1px solid var(--border-strong);
-    background: var(--bg-raised);
-  }
-  .frame::after {
-    content: '';
-    position: absolute;
-    inset: 4px;
-    border: 1px solid var(--accent-line);
-    pointer-events: none;
   }
   .frame img {
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 10;
     object-fit: cover;
-    transition: transform 1.4s var(--slow);
   }
-  .plate:hover img {
-    transform: scale(1.035);
-  }
-  .cursor {
+  .corners .c {
     position: absolute;
-    left: var(--cx, 50%);
-    top: var(--cy, 50%);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 14px 10px;
-    background: var(--accent);
-    color: var(--bg);
-    font-size: var(--fz-xs);
-    letter-spacing: 0.18em;
-    white-space: nowrap;
-    transform: translate(-50%, -50%) scale(0.6);
-    opacity: 0;
-    transition: opacity 0.25s ease, transform 0.35s var(--ease);
-    pointer-events: none;
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-linecap: round;
   }
-  @media (pointer: fine) {
-    .plate {
-      cursor: none;
-    }
-    .plate:hover .cursor {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
+  .c0 {
+    left: -6px;
+    top: -6px;
+  }
+  .c90 {
+    right: -6px;
+    top: -6px;
+  }
+  .c180 {
+    right: -6px;
+    bottom: -6px;
+  }
+  .c270 {
+    left: -6px;
+    bottom: -6px;
+  }
+  .plate figcaption {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: var(--fz-sm);
+    font-style: italic;
+    text-align: center;
   }
 
-  .meta {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 14px;
-  }
-  .count {
-    color: var(--heading);
-    font-variant-numeric: tabular-nums;
-  }
-  .count span {
-    color: var(--muted);
-  }
-  .meta .label-gold::before {
-    content: '';
-    display: inline-block;
-    width: 22px;
-    height: 1px;
-    margin-right: 14px;
-    vertical-align: middle;
-    background: var(--accent-line);
-  }
-  h3 {
-    font-size: clamp(44px, 5.2vw, 68px);
-  }
-  .dek {
-    margin: 14px 0 16px;
-    color: var(--text-strong);
-    font-size: var(--fz-xl);
-    font-style: italic;
-    line-height: 1.42;
-  }
-  .body {
-    margin-bottom: 22px;
-    font-size: var(--fz-md);
-  }
-  .facts {
-    margin-bottom: 22px;
-  }
-  .facts :global(dd) {
-    font-size: var(--fz-sm);
-  }
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 32px;
+    justify-content: center;
+    gap: 10px 36px;
+    margin-top: 30px;
   }
-  .caption {
-    margin: 22px 0 0;
-    color: var(--muted);
-    font-size: var(--fz-xs);
-    font-style: italic;
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 520px;
+    margin: clamp(70px, 10vw, 120px) auto;
+    color: var(--accent);
+  }
+  .divider span {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-strong));
+  }
+  .divider span:last-child {
+    background: linear-gradient(270deg, transparent, var(--border-strong));
   }
 </style>

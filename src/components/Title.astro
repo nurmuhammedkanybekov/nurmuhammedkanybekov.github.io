@@ -1,0 +1,38 @@
+---
+import HornBand from './HornBand.astro';
+// A section opens as a page does in tdJamaat: a centered title, a line under it, the band of horns.
+interface Props {
+  title: string;
+  sub?: string;
+  eyebrow?: string;
+}
+const { title, sub, eyebrow } = Astro.props;
+---
+
+<header class="title reveal">
+  {eyebrow && <p class="label label-gold">{eyebrow}</p>}
+  <h2>{title}</h2>
+  {sub && <p class="sub">{sub}</p>}
+  <HornBand class="band" />
+</header>
+
+<style>
+  .title {
+    margin: 0 auto clamp(40px, 6vw, 64px);
+    text-align: center;
+  }
+  .title .label {
+    margin: 0 0 12px;
+  }
+  h2 {
+    font-size: clamp(40px, 6vw, 62px);
+  }
+  .sub {
+    margin: 12px 0 0;
+    color: var(--text);
+    font-size: var(--fz-md);
+  }
+  .band {
+    margin-top: 22px;
+  }
+</style>
