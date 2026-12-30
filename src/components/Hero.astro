@@ -1,494 +1,171 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import Icon from './Icon.astro';
 import Note from './Note.astro';
 import { site, hero } from '../data/site';
-import { HORN_PATHS, CONSTELLATIONS, rand } from '../lib/drawing';
-
-// Words on the left, a window on the right with the Ala-Too in it, and my stamp on its corner.
-
-// --- The sky in the window: stars at night, motes of light by day. Same sky on every visit. ---
-const stars = Array.from({ length: 70 }, (_, i) => {
-  const y = Math.pow(rand(i + 101), 1.4) * 62;
-  const k = rand(i + 7);
-  return {
-    x: (rand(i) * 100).toFixed(2),
-    y: y.toFixed(2),
-    kind: k > 0.94 ? 'spark' : k > 0.7 ? 'mid' : '',
-    d: (4 + rand(i + 33) * 6).toFixed(2),
-    delay: (rand(i + 55) * 7).toFixed(2),
-    o: ((0.4 + rand(i + 77) * 0.6) * (1 - y / 120)).toFixed(2),
-  };
-});
-const motes = Array.from({ length: 14 }, (_, i) => ({
-  x: (8 + rand(i + 300) * 84).toFixed(1),
-  y: (25 + rand(i + 340) * 45).toFixed(1),
-  d: (12 + rand(i + 309) * 14).toFixed(1),
-  delay: (-rand(i + 303) * 20).toFixed(1),
-  s: (1.4 + rand(i + 307) * 2).toFixed(1),
-}));
-
-// --- The Ala-Too, by midpoint displacement: a far range with snow, two nearer ones. ---
-const W = 400;
-const ridge = (seed: number, base: number, amp: number, rough: number) => {
-  const n = 64;
-  const ys = new Array(n + 1).fill(0);
-  ys[0] = base - rand(seed) * amp * 0.5;
-  ys[n] = base - rand(seed + 1) * amp * 0.5;
-  let step = n,
-    a = amp,
-    s = seed + 2;
-  while (step > 1) {
-    const half = step / 2;
-    for (let i = half; i < n; i += step) ys[i] = (ys[i - half] + ys[i + half]) / 2 - (rand(s++) - 0.4) * a;
-    step = half;
-    a *= rough;
-  }
-  return ys.map((y, i) => [(i / n) * W, Math.round(y * 10) / 10] as const);
-};
-const toPath = (pts: readonly (readonly [number, number])[]) => `M0 220 ` + pts.map(([x, y]) => `L${x.toFixed(1)} ${y}`).join(' ') + ` L${W} 220 Z`;
-const toLine = (pts: readonly (readonly [number, number])[]) => 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y}`).join(' L');
-const far = ridge(5, 150, 190, 0.58);
-const mid = ridge(19, 172, 90, 0.55);
-const near = ridge(41, 198, 40, 0.5);
-const peak = Math.min(...far.map(([, y]) => y));
-
-// --- The stamp: my name round the edge, the horn in the middle. ---
-const ring = 'NURMUHAMMED KANYBEKOV · BISHKEK · BUDAPEST · ';
+const hasResume = existsSync(join(process.cwd(), 'public', site.resumePath));
+// The top of the page reads like the head of a good CV: who, what, with what, where,
+// what I'm doing now, and how to reach me. Nothing to decode.
 ---
 
-<section class="hero" id="top">
-  <div class="inner page">
-    <div class="words">
-      <span class="hi hero-item" style="--d:120ms"><Note text="Hi, I'm Nur" arrow="down-right" tilt={-5} /></span>
-      <h1 class="hero-item" style="--d:220ms">
-        <span class="name">{site.name}</span>
-        <em class="claim">{hero.claim}</em>
-      </h1>
-      <p class="role label hero-item" style="--d:360ms">{hero.role} · ELTE, Budapest</p>
-      <p class="intro hero-item" style="--d:460ms">{hero.intro}</p>
-      <div class="actions hero-item" style="--d:580ms">
-        <a class="caps-link" href="#work">See the work <Icon name="down" size={14} /></a>
-        <a class="caps-link" href={`mailto:${site.email}`}>Write to me <Icon name="arrow" size={14} /></a>
-      </div>
+<section class="hero page" id="top">
+  <div class="sheet">
+    <div class="who">
+      <span class="hi hero-item" style="--d:80ms"><Note text="Hi, I'm Nur" arrow="down-right" tilt={-4} /></span>
+      <h1 class="hero-item" style="--d:160ms">{site.name}</h1>
+      <p class="what hero-item" style="--d:260ms">
+        <span class="role">{hero.role}.</span>{' '}<span class="stack">{hero.stack}.</span>
+      </p>
+      <p class="intro hero-item" style="--d:360ms">{hero.intro}</p>
     </div>
 
-    <figure class="window hero-item" style="--d:300ms" aria-hidden="true">
-      <div class="pane">
-        <div class="night">
-          {stars.map((s) => <i class={s.kind} style={`left:${s.x}%;top:${s.y}%;--d:${s.d}s;--delay:${s.delay}s;--o:${s.o}`} />)}
-          {
-            (['urkor', 'jetigen'] as const).map((name) => {
-              const c = CONSTELLATIONS[name];
-              return (
-                <svg class={`cons cons-${name}`} viewBox={`-2 -2 ${c.w + 4} ${c.h + 4}`}>
-                  {c.lines?.map(([a, b]) => (
-                    <line x1={c.stars[a][0]} y1={c.stars[a][1]} x2={c.stars[b][0]} y2={c.stars[b][1]} />
-                  ))}
-                  {c.stars.map(([x, y, m], i) => (
-                    <circle cx={x} cy={y} r={0.45 + m * 0.3} data-m={m} style={`--delay:${(rand(i + name.length * 31) * 6).toFixed(2)}s`} />
-                  ))}
-                </svg>
-              );
-            })
-          }
-          <svg class="moon" viewBox="-14 -14 28 28"><path d="M4 -11 A12 12 0 1 0 11 6 A9.5 9.5 0 1 1 4 -11 Z"></path></svg>
-        </div>
-        <div class="day">
-          <span class="sun"></span>
-          <span class="rays"></span>
-          {motes.map((m) => <i style={`left:${m.x}%;top:${m.y}%;--d:${m.d}s;--delay:${m.delay}s;--s:${m.s}`} />)}
-        </div>
-        <svg class="range" viewBox={`0 0 ${W} 220`} preserveAspectRatio="xMidYMax slice">
-          <defs>
-            <linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1={peak} x2="0" y2={peak + 90}>
-              <stop offset="0" style="stop-color: var(--snow); stop-opacity: 1"></stop>
-              <stop offset="1" style="stop-color: var(--snow); stop-opacity: 0"></stop>
-            </linearGradient>
-          </defs>
-          <path class="r-far" d={toPath(far)}></path>
-          <path d={toPath(far)} fill="url(#snow)"></path>
-          <path class="r-edge far" d={toLine(far)}></path>
-          <path class="r-mid" d={toPath(mid)}></path>
-          <path class="r-edge" d={toLine(mid)}></path>
-          <path class="r-near" d={toPath(near)}></path>
-          <path class="r-edge near" d={toLine(near)}></path>
-        </svg>
-      </div>
-      <svg class="frame" viewBox="0 0 100 130" preserveAspectRatio="none">
-        <path d="M2 130V52C2 25 24 9 50 2C76 9 98 25 98 52V130" vector-effect="non-scaling-stroke"></path>
-        <path class="in" d="M-5 134V51C-5 21 20 3 50 -5C80 3 105 21 105 51V134" vector-effect="non-scaling-stroke"></path>
-      </svg>
+    <aside class="now hero-item" style="--d:420ms" aria-labelledby="now-title">
+      <p id="now-title" class="label label-gold">Now</p>
+      <ol>
+        {
+          hero.now.map((n) => (
+            <li>
+              <span class="r">{n.role}</span>
+              <span class="o">{n.org}</span>
+              <span class="since label">since {n.since}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </aside>
+  </div>
 
-      <span class="stamp">
-        <svg class="stamp-base" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="96"></circle>
-          <circle cx="100" cy="100" r="58" class="inner"></circle>
-          <g transform="translate(64 60) scale(0.72)" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
-            {HORN_PATHS.map((d) => <path d={d} />)}
-          </g>
-        </svg>
-        <svg class="stamp-turn" viewBox="0 0 200 200">
-          <defs><path id="stamp-ring" d="M100 100m-77 0a77 77 0 1 1 154 0a77 77 0 1 1-154 0"></path></defs>
-          <text><textPath href="#stamp-ring" textLength="476" lengthAdjust="spacing">{ring}</textPath></text>
-        </svg>
-      </span>
-    </figure>
+  <div class="foot hero-item" style="--d:520ms">
+    <p class="avail"><span class="dot" aria-hidden="true"></span>{hero.available} <span class="where">Budapest, CET.</span></p>
+    <ul class="contact">
+      <li><a class="caps-link" href={`mailto:${site.email}`}>Email <Icon name="arrow" size={14} /></a></li>
+      <li><a class="caps-link" href={site.github} target="_blank" rel="noopener">GitHub <Icon name="out" size={14} /></a></li>
+      <li><a class="caps-link" href={site.linkedin} target="_blank" rel="noopener">LinkedIn <Icon name="out" size={14} /></a></li>
+      {
+        hasResume && (
+          <li>
+            <a class="caps-link" href={site.resumePath} target="_blank" rel="noopener">
+              Résumé <Icon name="out" size={14} />
+            </a>
+          </li>
+        )
+      }
+    </ul>
   </div>
 </section>
 
 <style>
   .hero {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-height: 100vh;
-    min-height: 100svh;
-    padding: calc(var(--nav-height) + 24px) 0 64px;
-    isolation: isolate;
+    padding-top: calc(var(--nav-height) + clamp(48px, 9vh, 110px));
+    padding-bottom: clamp(24px, 4vw, 40px);
   }
-  /* One light, behind the window. */
-  .hero::before {
-    content: '';
-    position: absolute;
-    right: 8%;
-    top: 30%;
-    z-index: -1;
-    width: min(760px, 110vw);
-    aspect-ratio: 1;
-    transform: translate(20%, -20%);
-    background: radial-gradient(closest-side, var(--glow), transparent 75%);
-    pointer-events: none;
-  }
-  .inner {
+  .sheet {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: clamp(36px, 6vw, 96px);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    gap: clamp(36px, 7vw, 110px);
+    align-items: end;
   }
-  @media (max-width: 900px) {
-    .inner {
+  @media (max-width: 860px) {
+    .sheet {
       grid-template-columns: 1fr;
+      align-items: start;
     }
   }
 
-  /* ---- Words ---- */
   .hi {
     display: block;
-    margin: 0 0 6px 4px;
+    margin: 0 0 4px 2px;
   }
   .hi :global(.note) {
-    font-size: 30px;
+    font-size: 28px;
   }
   h1 {
-    display: flex;
-    flex-direction: column;
-    font-size: clamp(48px, 6.6vw, 92px);
+    font-size: clamp(46px, 7vw, 96px);
     line-height: 1;
   }
-  .claim {
-    margin-top: 0.12em;
-    color: var(--accent);
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 0.62em;
-    line-height: 1.1;
-    letter-spacing: -0.005em;
+  .what {
+    margin: 18px 0 0;
+    font-size: clamp(var(--fz-lg), 2.3vw, 26px);
+    line-height: 1.35;
   }
   .role {
-    margin: 26px 0 16px;
-    color: var(--text-strong);
-    letter-spacing: 0.2em;
+    color: var(--heading);
+  }
+  .stack {
+    color: var(--accent);
+    font-style: italic;
   }
   .intro {
-    max-width: 34em;
-    margin: 0;
-    font-size: var(--fz-lg);
+    max-width: 36em;
+    margin: 16px 0 0;
+    color: var(--text);
   }
-  .actions {
+
+  /* What I'm doing now, as the side column of a CV. */
+  .now {
+    padding-bottom: 4px;
+  }
+  .now .label {
+    margin: 0 0 10px;
+  }
+  .now ol {
+    list-style: none;
+    border-top: 1px solid var(--accent-line);
+  }
+  .now li {
+    display: grid;
+    gap: 1px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .r {
+    color: var(--heading);
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .o {
+    color: var(--text-strong);
+    font-size: var(--fz-sm);
+    font-style: italic;
+  }
+  .since {
+    font-size: var(--fz-xs);
+  }
+
+  .foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 14px 38px;
-    margin-top: 34px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 40px;
+    margin-top: clamp(36px, 5vw, 56px);
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
   }
-
-  /* ---- The window ---- */
-  .window {
-    position: relative;
-    width: min(440px, 100%);
-    margin: 0 auto;
-    aspect-ratio: 100 / 130;
+  .avail {
+    margin: 0;
+    max-width: 44em;
+    color: var(--text-strong);
+    font-size: var(--fz-md);
   }
-  @media (max-width: 900px) {
-    .window {
-      width: min(340px, 82%);
-      margin-top: 18px;
-    }
+  .dot {
+    display: inline-block;
+    margin: 0 12px 2px 1px;
+    vertical-align: middle;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    transform: rotate(45deg);
   }
-  .pane {
-    --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cpath d='M2 130V52C2 25 24 9 50 2C76 9 98 25 98 52V130Z'/%3E%3C/svg%3E");
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    background: linear-gradient(to bottom, var(--sky-a), var(--sky-b));
-    -webkit-mask: var(--arch) center / 100% 100% no-repeat;
-    mask: var(--arch) center / 100% 100% no-repeat;
+  .where {
+    color: var(--muted);
   }
-  .frame {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1;
-    pointer-events: none;
-  }
-  .frame .in {
-    stroke: var(--accent-line);
-  }
-
-  .night,
-  .day {
-    position: absolute;
-    inset: 0;
-    transition: opacity 0.8s ease;
-  }
-  .day {
-    opacity: 0;
-  }
-  :global([data-theme-resolved='light']) .night {
-    opacity: 0;
-  }
-  :global([data-theme-resolved='light']) .day {
-    opacity: 1;
-  }
-  .night i {
-    position: absolute;
-    width: 1.5px;
-    height: 1.5px;
-    border-radius: 50%;
-    background: #f4ecd8;
-    opacity: 0.2;
-    animation: twinkle var(--d) ease-in-out var(--delay) infinite alternate;
-  }
-  .night i.mid {
-    width: 2.2px;
-    height: 2.2px;
-    box-shadow: 0 0 4px rgba(244, 236, 216, 0.55);
-  }
-  .night i.spark {
-    width: 9px;
-    height: 9px;
-    margin: -4px 0 0 -4px;
-    border-radius: 0;
-    background:
-      radial-gradient(circle, #fff8e6 0 1.2px, transparent 1.6px),
-      linear-gradient(90deg, transparent 0 46%, var(--accent-bright) 46% 54%, transparent 54%),
-      linear-gradient(0deg, transparent 0 46%, var(--accent-bright) 46% 54%, transparent 54%);
-    -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 70%);
-    mask-image: radial-gradient(circle, #000 20%, transparent 70%);
-    animation-name: spark;
-  }
-  @keyframes twinkle {
-    from {
-      opacity: 0.1;
-    }
-    to {
-      opacity: var(--o);
-    }
-  }
-  @keyframes spark {
-    0%,
-    100% {
-      opacity: 0.35;
-      transform: scale(0.75) rotate(0deg);
-    }
-    50% {
-      opacity: 0.95;
-      transform: scale(1.15) rotate(12deg);
-    }
-  }
-  .cons {
-    position: absolute;
-    overflow: visible;
-    color: #fff4dc;
-  }
-  .cons line {
-    stroke: currentColor;
-    stroke-width: 0.2;
-    opacity: 0.2;
-  }
-  .cons circle {
-    fill: currentColor;
-    opacity: 0.8;
-  }
-  .cons circle[data-m='3'] {
-    opacity: 1;
-    filter: drop-shadow(0 0 0.8px #fff4dc);
-  }
-  .cons circle[data-m='1'] {
-    opacity: 0.5;
-  }
-  .cons-urkor {
-    left: 16%;
-    top: 30%;
-    width: 15%;
-  }
-  .cons-urkor circle {
-    fill: #e6ecff;
-  }
-  .cons-jetigen {
-    right: 12%;
-    top: 17%;
-    width: 34%;
-  }
-  .moon {
-    position: absolute;
-    left: 44%;
-    top: 9%;
-    width: 9%;
-    fill: var(--accent-bright);
-    filter: drop-shadow(0 0 10px var(--glow));
-  }
-  .sun {
-    position: absolute;
-    left: 50%;
-    top: 30%;
-    width: 64px;
-    height: 64px;
-    margin: -32px 0 0 -32px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #fff3cf 30%, #f3d58b 55%, transparent 72%);
-  }
-  .rays {
-    position: absolute;
-    left: 50%;
-    top: 30%;
-    width: 520px;
-    height: 520px;
-    margin: -260px 0 0 -260px;
-    border-radius: 50%;
-    background: repeating-conic-gradient(from 0deg, rgba(214, 170, 82, 0.22) 0deg 4deg, transparent 4deg 18deg);
-    -webkit-mask: radial-gradient(circle, #000 8%, rgba(0, 0, 0, 0.5) 30%, transparent 68%);
-    mask: radial-gradient(circle, #000 8%, rgba(0, 0, 0, 0.5) 30%, transparent 68%);
-    animation: turn 180s linear infinite;
-  }
-  .day i {
-    position: absolute;
-    width: calc(3px * var(--s));
-    height: calc(3px * var(--s));
-    border-radius: 50%;
-    background: radial-gradient(circle, #fff6d6, var(--accent-bright) 70%);
-    box-shadow: 0 0 6px rgba(240, 200, 110, 0.6);
-    opacity: 0;
-    animation: mote var(--d) ease-in-out var(--delay) infinite;
-  }
-  @keyframes mote {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 0, 0);
-    }
-    25% {
-      opacity: 0.75;
-    }
-    75% {
-      opacity: 0.5;
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(14px, -70px, 0);
-    }
-  }
-  @keyframes turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  .range {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: 58%;
-  }
-  .r-far {
-    fill: var(--ridge-far);
-  }
-  .r-mid {
-    fill: var(--ridge-mid);
-  }
-  .r-near {
-    fill: var(--ridge-near);
-  }
-  .r-edge {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-    opacity: 0.35;
-  }
-  .r-edge.far {
-    opacity: 0.5;
-  }
-  .r-edge.near {
-    opacity: 0.25;
-  }
-
-  /* ---- The stamp ---- */
-  .stamp {
-    position: absolute;
-    left: -15%;
-    bottom: 6%;
-    width: 34%;
-    aspect-ratio: 1;
-    color: var(--accent);
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
-  }
-  .stamp svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-  .stamp-base circle {
-    fill: var(--bg);
-    stroke: currentColor;
-    stroke-width: 2;
-  }
-  .stamp-base circle.inner {
-    fill: none;
-    stroke-width: 1;
-    opacity: 0.7;
-  }
-  .stamp-turn {
-    animation: turn 60s linear infinite;
-  }
-  .stamp-turn text {
-    fill: currentColor;
-    font-family: var(--font-serif);
-    font-size: 14.5px;
-    letter-spacing: 0.08em;
-  }
-  @media (max-width: 900px) {
-    .stamp {
-      left: -12%;
-      width: 38%;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .night i,
-    .day i,
-    .rays,
-    .stamp-turn {
-      animation: none;
-    }
-    .day i {
-      opacity: 0.4;
-    }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    list-style: none;
   }
 </style>

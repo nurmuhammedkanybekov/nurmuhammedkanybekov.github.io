@@ -27,12 +27,17 @@ export const socials = [
 
 export const hero = {
   role: 'Backend & Systems Engineer',
-  // Under the name, in italics.
-  line: 'From Kyrgyzstan. Studying computer science in Budapest.',
+  // One plain line: what I do and with what.
+  stack: 'Java, Spring Boot, PostgreSQL, C',
   intro:
-    'Back home in Kyrgyzstan my parents sell socks at Dordoi Bazaar, which is how my thesis became a shop that knows how to bargain. Most days I write Java. Some evenings I make a horror game.',
-  // The italic gold line after the name.
-  claim: 'builds things that hold up.',
+    "I study computer science at ELTE in Budapest. My thesis is an online shop for my parents' sock stall at Dordoi Bazaar in Bishkek, with an assistant that can bargain but never sells below the owners' limit.",
+  // What I am doing now, newest first.
+  now: [
+    { role: 'Research Assistant', org: 'ELTE Faculty of Informatics', since: 'Sep 2026' },
+    { role: 'Co-Organizer', org: 'GDG Budapest', since: 'Sep 2026' },
+    { role: 'Teaching Assistant, Algorithms', org: 'ELTE', since: 'Feb 2026' },
+  ],
+  available: 'Open to backend and systems internships and graduate roles in Hungary, the EU or remote.',
 };
 
 
