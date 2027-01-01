@@ -1,47 +1,61 @@
 ---
-import HornBand from './HornBand.astro';
-// A section opens with a word in my hand above it, the title with its last word in italic gold,
-// and the band of horns under it, as the pages of tdJamaat do.
+// Each section is one of the things enclosed with the letter at the top of the page,
+// headed the way a real enclosure is: its number, a rule, a note in my hand, then the title.
 interface Props {
   title: string;
+  no?: string;
   hand?: string;
 }
-const { title, hand } = Astro.props;
+const { title, no, hand } = Astro.props;
 const words = title.split(' ');
 const last = words.pop();
 ---
 
 <header class="title reveal">
-  {hand && <p class="hand">{hand}</p>}
+  <p class="enc">
+    {no && <span class="no label">Enclosure {no}</span>}
+    <span class="line" aria-hidden="true"></span>
+    {hand && <span class="hand">{hand}</span>}
+  </p>
   <h2>{words.join(' ')} <em>{last}</em></h2>
-  <HornBand class="band" />
 </header>
 
 <style>
   .title {
-    margin: 0 auto clamp(40px, 6vw, 64px);
-    text-align: center;
+    margin: 0 0 clamp(40px, 6vw, 64px);
+  }
+  .enc {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 14px;
+  }
+  .no {
+    flex: none;
+    color: var(--accent);
+  }
+  .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--accent-line), transparent);
   }
   .hand {
-    display: inline-block;
-    margin: 0 0 2px;
+    flex: none;
     color: var(--ink-hand);
     font-family: var(--font-hand);
-    font-size: 27px;
+    font-size: 26px;
     line-height: 1;
     transform: rotate(-3deg);
   }
   h2 {
-    font-size: clamp(42px, 6.2vw, 66px);
+    font-size: clamp(44px, 6.6vw, 76px);
+    line-height: 1;
   }
   h2 em {
     color: var(--accent);
     font-family: var(--font-serif);
     font-style: italic;
-    font-size: 0.92em;
+    font-size: 0.9em;
     letter-spacing: -0.01em;
-  }
-  .band {
-    margin-top: 22px;
   }
 </style>

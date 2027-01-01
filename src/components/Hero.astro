@@ -1,171 +1,265 @@
 ---
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import Note from './Note.astro';
 import { site, hero } from '../data/site';
+import { HORN_PATHS, rand } from '../lib/drawing';
+// The wax seal: a rough disc of wax pressed with the ram's horn.
+const blob = Array.from({ length: 28 }, (_, i) => {
+  const a = (i / 28) * Math.PI * 2;
+  const r = 44 + (rand(i + 3) - 0.5) * 5 + (i % 7 === 0 ? 2.5 : 0);
+  return `${(50 + Math.cos(a) * r).toFixed(1)} ${(50 + Math.sin(a) * r).toFixed(1)}`;
+});
+const wax = `M${blob.join(' L')} Z`;
 const hasResume = existsSync(join(process.cwd(), 'public', site.resumePath));
-// The top of the page reads like the head of a good CV: who, what, with what, where,
-// what I'm doing now, and how to reach me. Nothing to decode.
+// The page opens with a letter from me, and closes with the envelope it goes in.
 ---
 
 <section class="hero page" id="top">
-  <div class="sheet">
-    <div class="who">
-      <span class="hi hero-item" style="--d:80ms"><Note text="Hi, I'm Nur" arrow="down-right" tilt={-4} /></span>
-      <h1 class="hero-item" style="--d:160ms">{site.name}</h1>
-      <p class="what hero-item" style="--d:260ms">
-        <span class="role">{hero.role}.</span>{' '}<span class="stack">{hero.stack}.</span>
-      </p>
-      <p class="intro hero-item" style="--d:360ms">{hero.intro}</p>
+  <article class="letter paper hero-item" style="--d:100ms" aria-label={`A letter from ${site.name}`}>
+    <span class="tape" aria-hidden="true"></span>
+
+    <header class="head">
+      <div class="mark"><Logo size={46} /></div>
+      <div class="from">
+        <h1>{site.name}</h1>
+        <p>{hero.role} · Budapest</p>
+      </div>
+      <p class="date" data-today>Budapest</p>
+    </header>
+
+    <div class="body">
+      <p class="dear">{hero.greeting}</p>
+      {hero.letter.map((p) => <p>{p}</p>)}
+      <div class="sign">
+        <span class="sig" aria-label="Nur">Nur</span>
+        <span class="typed">{site.name}</span>
+      </div>
+      <p class="ps">{hero.ps} <span class="ps-arrow"><Note text="" arrow="down-right" tilt={8} /></span></p>
+      <p class="enc"><span class="label">Enc.</span> {hero.enclosed.join(' · ')}</p>
     </div>
 
-    <aside class="now hero-item" style="--d:420ms" aria-labelledby="now-title">
-      <p id="now-title" class="label label-gold">Now</p>
-      <ol>
-        {
-          hero.now.map((n) => (
-            <li>
-              <span class="r">{n.role}</span>
-              <span class="o">{n.org}</span>
-              <span class="since label">since {n.since}</span>
-            </li>
-          ))
-        }
-      </ol>
-    </aside>
-  </div>
+    <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id="wax" cx="0.38" cy="0.32" r="0.8">
+          <stop offset="0" style="stop-color: #b5453a" />
+          <stop offset="0.55" style="stop-color: #8a2a22" />
+          <stop offset="1" style="stop-color: #5a1510" />
+        </radialGradient>
+      </defs>
+      <path d={wax} fill="url(#wax)" />
+      <circle cx="50" cy="50" r="33" fill="none" stroke="#5a1510" stroke-width="2.2" opacity="0.7" />
+      <circle cx="50" cy="50" r="33" fill="none" stroke="#d87a6a" stroke-width="0.7" opacity="0.45" transform="translate(-0.8 -0.8)" />
+      <g transform="translate(50 52) scale(0.5) translate(-50 -58)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="#4a100c" stroke-width="5.5" opacity="0.75">{HORN_PATHS.map((d) => <path d={d} />)}</g>
+        <g stroke="#d9806f" stroke-width="2.4" opacity="0.55" transform="translate(-1.2 -1.2)">{HORN_PATHS.map((d) => <path d={d} />)}</g>
+      </g>
+    </svg>
+  </article>
 
-  <div class="foot hero-item" style="--d:520ms">
-    <p class="avail"><span class="dot" aria-hidden="true"></span>{hero.available} <span class="where">Budapest, CET.</span></p>
-    <ul class="contact">
-      <li><a class="caps-link" href={`mailto:${site.email}`}>Email <Icon name="arrow" size={14} /></a></li>
-      <li><a class="caps-link" href={site.github} target="_blank" rel="noopener">GitHub <Icon name="out" size={14} /></a></li>
-      <li><a class="caps-link" href={site.linkedin} target="_blank" rel="noopener">LinkedIn <Icon name="out" size={14} /></a></li>
-      {
-        hasResume && (
-          <li>
-            <a class="caps-link" href={site.resumePath} target="_blank" rel="noopener">
-              Résumé <Icon name="out" size={14} />
-            </a>
-          </li>
-        )
-      }
-    </ul>
-  </div>
+  <ul class="contact hero-item" style="--d:300ms">
+    <li><a class="caps-link" href={`mailto:${site.email}`}>Email <Icon name="arrow" size={14} /></a></li>
+    <li><a class="caps-link" href={site.github} target="_blank" rel="noopener">GitHub <Icon name="out" size={14} /></a></li>
+    <li><a class="caps-link" href={site.linkedin} target="_blank" rel="noopener">LinkedIn <Icon name="out" size={14} /></a></li>
+    {
+      hasResume && (
+        <li>
+          <a class="caps-link" href={site.resumePath} target="_blank" rel="noopener">
+            Résumé <Icon name="out" size={14} />
+          </a>
+        </li>
+      )
+    }
+  </ul>
 </section>
+
+<script>
+  // Today's date at the top of the letter, the way a letter is dated.
+  const el = document.querySelector<HTMLElement>('[data-today]');
+  if (el) {
+    const d = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Budapest' }).format(new Date());
+    el.textContent = `Budapest, ${d}`;
+  }
+</script>
 
 <style>
   .hero {
-    padding-top: calc(var(--nav-height) + clamp(48px, 9vh, 110px));
-    padding-bottom: clamp(24px, 4vw, 40px);
+    padding-top: calc(var(--nav-height) + clamp(36px, 7vh, 80px));
+    padding-bottom: 10px;
   }
-  .sheet {
+
+  /* A sheet of good paper. It stays paper at night, like the envelope at the end. */
+  .letter {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(28px, 5vw, 56px) clamp(22px, 6vw, 68px) clamp(26px, 4vw, 44px);
+    transform: rotate(-0.8deg);
+  }
+  .tape {
+    position: absolute;
+    left: 50%;
+    top: -14px;
+    width: 120px;
+    height: 30px;
+    margin-left: -60px;
+    background: rgba(214, 196, 150, 0.55);
+    transform: rotate(-3deg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Letterhead */
+  .head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-    gap: clamp(36px, 7vw, 110px);
-    align-items: end;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(36, 32, 26, 0.18);
   }
-  @media (max-width: 860px) {
-    .sheet {
-      grid-template-columns: 1fr;
-      align-items: start;
+  .mark {
+    color: #86682c;
+  }
+  .mark :global(.logo) {
+    color: #86682c;
+  }
+  h1 {
+    color: var(--ink);
+    font-size: clamp(26px, 3.6vw, 36px);
+    line-height: 1.05;
+  }
+  .from p {
+    margin: 4px 0 0;
+    color: #6f6a60;
+    font-size: var(--fz-xs);
+    font-variant-caps: all-small-caps;
+    font-feature-settings: 'c2sc', 'smcp';
+    letter-spacing: 0.16em;
+  }
+  .date {
+    margin: 0;
+    align-self: start;
+    color: #6f6a60;
+    font-size: var(--fz-sm);
+    font-style: italic;
+    text-align: right;
+  }
+  @media (max-width: 600px) {
+    .head {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .date {
+      grid-column: 1 / -1;
+      text-align: left;
     }
   }
 
-  .hi {
-    display: block;
-    margin: 0 0 4px 2px;
+  /* The letter itself, typed. */
+  .body {
+    padding-top: 24px;
+    font-size: var(--fz-lg);
+    line-height: 1.65;
   }
-  .hi :global(.note) {
-    font-size: 28px;
+  .body p {
+    margin: 0 0 14px;
+    color: #3a352c;
   }
-  h1 {
-    font-size: clamp(46px, 7vw, 96px);
-    line-height: 1;
-  }
-  .what {
-    margin: 18px 0 0;
-    font-size: clamp(var(--fz-lg), 2.3vw, 26px);
-    line-height: 1.35;
-  }
-  .role {
-    color: var(--heading);
-  }
-  .stack {
-    color: var(--accent);
+  .body .dear {
+    color: var(--ink);
     font-style: italic;
   }
-  .intro {
-    max-width: 36em;
-    margin: 16px 0 0;
-    color: var(--text);
-  }
-
-  /* What I'm doing now, as the side column of a CV. */
-  .now {
-    padding-bottom: 4px;
-  }
-  .now .label {
-    margin: 0 0 10px;
-  }
-  .now ol {
-    list-style: none;
-    border-top: 1px solid var(--accent-line);
-  }
-  .now li {
-    display: grid;
-    gap: 1px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .r {
-    color: var(--heading);
-    font-family: var(--font-display);
-    font-size: 22px;
-    line-height: 1.2;
-  }
-  .o {
-    color: var(--text-strong);
-    font-size: var(--fz-sm);
-    font-style: italic;
-  }
-  .since {
-    font-size: var(--fz-xs);
-  }
-
-  .foot {
+  .sign {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px 40px;
-    margin-top: clamp(36px, 5vw, 56px);
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 8px;
   }
-  .avail {
-    margin: 0;
-    max-width: 44em;
-    color: var(--text-strong);
-    font-size: var(--fz-md);
-  }
-  .dot {
+  .sig {
     display: inline-block;
-    margin: 0 12px 2px 1px;
-    vertical-align: middle;
-    width: 7px;
-    height: 7px;
-    background: var(--accent);
-    transform: rotate(45deg);
+    padding-right: 10px;
+    animation: write 1.3s cubic-bezier(0.45, 0.05, 0.4, 1) 1s both;
+    color: #6a420c;
+    font-family: var(--font-hand);
+    font-size: 54px;
+    line-height: 1;
+    transform: rotate(-5deg);
+    transform-origin: left;
   }
-  .where {
-    color: var(--muted);
+  .typed {
+    margin-top: 2px;
+    color: #6f6a60;
+    font-size: var(--fz-sm);
   }
+  .body .ps {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin: 18px 0 0;
+    color: #6a420c;
+    font-family: var(--font-hand);
+    font-size: 25px;
+    line-height: 1.1;
+    transform: rotate(-1.5deg);
+  }
+  .ps-arrow :global(.note) {
+    color: #6a420c;
+  }
+  .ps-arrow :global(.ink) {
+    display: none;
+  }
+
+  /* The signature writes itself once the letter has settled. */
+  @keyframes write {
+    from {
+      clip-path: inset(-30% 100% -30% 0);
+    }
+    to {
+      clip-path: inset(-30% 0 -30% 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sig {
+      animation: none;
+    }
+  }
+
+  .body .enc {
+    margin: 22px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(36, 32, 26, 0.14);
+    color: #6f6a60;
+    font-size: var(--fz-sm);
+  }
+  .enc .label {
+    margin-right: 6px;
+    color: #86682c;
+  }
+
+  /* Pressed into the corner of the sheet, half off the paper. */
+  .seal {
+    position: absolute;
+    right: clamp(-34px, -3vw, -16px);
+    bottom: clamp(40px, 8vw, 90px);
+    width: clamp(78px, 10vw, 104px);
+    transform: rotate(14deg);
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+  }
+  @media (max-width: 600px) {
+    .seal {
+      top: -22px;
+      right: -10px;
+      bottom: auto;
+      width: 70px;
+    }
+  }
+
   .contact {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 28px;
+    justify-content: center;
+    gap: 10px 34px;
     list-style: none;
+    margin-top: 34px;
   }
 </style>

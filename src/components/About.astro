@@ -6,15 +6,16 @@ import Logo from './Logo.astro';
 import Note from './Note.astro';
 import { site, about, offScreen } from '../data/site';
 const hasPhoto = existsSync(join(process.cwd(), 'public', site.photoPath));
-// The photo sits in an arch, as in tdJamaat's doors and windows (the shape is the mask in the styles).
+// Enclosure III: a photo print, taped down, with where it was taken written under it.
 ---
 
 <section id="about" class="page">
-  <Title hand="hello again" title="About me" />
+  <Title no="III" hand="and a photo" title="About me" />
 
   <div class="grid">
     <figure class="portrait reveal">
-      <div class="arch">
+      <span class="tape" aria-hidden="true"></span>
+      <div class="print">
         {
           hasPhoto ? (
             <img src={site.photoPath} width="640" height="640" alt={`Portrait of ${site.name}`} loading="lazy" decoding="async" />
@@ -25,10 +26,7 @@ const hasPhoto = existsSync(join(process.cwd(), 'public', site.photoPath));
           )
         }
       </div>
-      <svg class="outline" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140" vector-effect="non-scaling-stroke"></path>
-        <path class="in" d="M-4 144V57C-4 25 22 5 50 -5C78 5 104 25 104 57V144" vector-effect="non-scaling-stroke"></path>
-      </svg>
+      <figcaption>Palais Garnier, Paris</figcaption>
       <span class="me"><Note text="that's me" arrow="up-left" tilt={-5} /></span>
     </figure>
 
@@ -70,46 +68,61 @@ const hasPhoto = existsSync(join(process.cwd(), 'public', site.photoPath));
       grid-template-columns: 1fr;
     }
   }
+  /* A print with a white border and a wider strip at the bottom, the way prints came back. */
   .portrait {
     position: relative;
     width: 100%;
-    max-width: 340px;
-    margin: 12px auto 0;
-    aspect-ratio: 100 / 140;
+    max-width: 330px;
+    margin: 18px auto 0;
+    padding: 12px 12px 0;
+    background: #fbf8f1;
+    box-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.05),
+      0 28px 50px -28px rgba(0, 0, 0, 0.8);
+    --tilt: -2.2deg;
+    transform: rotate(var(--tilt));
   }
-  .portrait {
-    --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140Z'/%3E%3C/svg%3E");
+  :global([data-theme-resolved='light']) .portrait {
+    box-shadow:
+      0 1px 2px rgba(60, 48, 20, 0.12),
+      0 24px 44px -26px rgba(60, 48, 20, 0.5);
   }
-  .arch {
-    position: absolute;
-    inset: 0;
-    -webkit-mask: var(--arch) center / 100% 100% no-repeat;
-    mask: var(--arch) center / 100% 100% no-repeat;
-    background: var(--bg-raised);
+  .print {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #e9e4d8;
   }
-  .arch img,
+  .print img,
   .placeholder {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: 50% 30%;
+    filter: saturate(0.9) contrast(1.02);
   }
   .placeholder {
     display: grid;
     place-items: center;
   }
-  .outline {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1;
+  figcaption {
+    padding: 10px 4px 14px;
+    color: #3b3124;
+    font-family: var(--font-hand);
+    font-size: 24px;
+    line-height: 1;
+    text-align: center;
   }
-  .outline .in {
-    stroke: var(--accent-line);
+  .tape {
+    position: absolute;
+    left: 50%;
+    top: -13px;
+    z-index: 1;
+    width: 104px;
+    height: 28px;
+    margin-left: -52px;
+    background: rgba(214, 196, 150, 0.6);
+    transform: rotate(4deg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   }
   .me {
     position: absolute;

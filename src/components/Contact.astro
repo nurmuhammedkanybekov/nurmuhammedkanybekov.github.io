@@ -1,7 +1,7 @@
 ---
 import Ornament from './Ornament.astro';
 import Icon from './Icon.astro';
-import HornBand from './HornBand.astro';
+import Title from './Title.astro';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { site, contact } from '../data/site';
@@ -19,15 +19,13 @@ const holes = [
 <section id="contact" class="contact page">
   <div class="medallion" aria-hidden="true"><Ornament kind="medallion" /></div>
   <div class="reveal">
-    <p class="hand">say hi</p>
-    <h2>Write to <em>me</em></h2>
-    <HornBand class="band" />
+    <Title no="IV" hand="for your reply" title="Write to me" />
     <p class="text">{contact.text}</p>
     <div class="mail">
       <a class="envelope" href={`mailto:${site.email}`} aria-label={`Email ${site.email}`}>
         <span class="post" aria-hidden="true">
           <svg class="stamp" viewBox="0 0 80 96">
-            <rect x="0" y="0" width="80" height="96" class="paper"></rect>
+            <rect x="0" y="0" width="80" height="96" class="stamp-bg"></rect>
             <rect x="7" y="7" width="66" height="70" class="sky"></rect>
             <path class="ridge" d="M7 60 L16 48 L22 53 L31 38 L38 46 L45 34 L53 47 L60 41 L73 55 L73 77 L7 77 Z"></path>
             <path class="snow" d="M31 38 L35 43 L33 44 L28 43 Z M45 34 L49 40 L46 41 L42 39 Z"></path>
@@ -154,6 +152,9 @@ const holes = [
     border: 1px solid currentColor;
     transform: rotate(45deg);
   }
+  .contact :global(.title) {
+    text-align: left;
+  }
   .text {
     max-width: 520px;
     margin: 0 auto 30px;
@@ -229,7 +230,7 @@ const holes = [
   .stamp .hole {
     fill: #f2e9d6;
   }
-  .stamp .paper {
+  .stamp .stamp-bg {
     fill: #fbf7ee;
   }
   .stamp .sky {

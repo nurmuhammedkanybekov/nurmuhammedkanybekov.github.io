@@ -340,15 +340,16 @@ section {
 }
 
 /* ---------- Motion: slow and few ---------- */
+/* --tilt keeps a sheet's resting angle through the reveal. */
 html.js .reveal {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(14px) rotate(var(--tilt, 0deg));
   transition: opacity 0.9s var(--slow), transform 0.9s var(--slow);
   transition-delay: var(--reveal-delay, 0ms);
 }
 html.js .reveal.is-visible {
   opacity: 1;
-  transform: none;
+  transform: rotate(var(--tilt, 0deg));
 }
 html.js .hero-item {
   opacity: 0;
@@ -415,4 +416,43 @@ html.js body.is-ready .hero-item {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
   transform: rotate(calc(var(--p) * 2400deg));
   opacity: min(1, calc(var(--p) * 60));
+}
+
+/* ── Paper ──────────────────────────────────────────────────────────
+   The letter, the CV and the envelope are the same good paper. It stays paper at night,
+   with a faint fibre in it and a soft shadow under it, like a sheet on a dark desk. */
+.paper {
+  --ink: #24201a;
+  --ink-soft: #3a352c;
+  --ink-muted: #6f6a60;
+  --ink-gold: #86682c;
+  --ink-brown: #6a420c;
+  position: relative;
+  color: var(--ink-soft);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .24 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 70% at 15% 0%, rgba(255, 255, 255, 0.65), transparent 55%),
+    #fbf8f1;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.04),
+    0 30px 60px -34px rgba(0, 0, 0, 0.8);
+}
+[data-theme-resolved='light'] .paper {
+  box-shadow:
+    0 1px 2px rgba(60, 48, 20, 0.1),
+    0 26px 50px -30px rgba(60, 48, 20, 0.45);
+}
+.paper ::selection {
+  background: rgba(134, 104, 44, 0.28);
+  color: var(--ink);
+}
+/* Numbers on paper are picked out with a highlighter, the way I mark up a printout. */
+.paper strong {
+  color: var(--ink);
+  font-weight: 600;
+  background: linear-gradient(176deg, transparent 52%, rgba(226, 194, 122, 0.55) 52%, rgba(226, 194, 122, 0.45) 88%, transparent 88%);
+  padding: 0 2px;
+  margin: 0 -2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }

@@ -27,17 +27,17 @@ export const socials = [
 
 export const hero = {
   role: 'Backend & Systems Engineer',
-  // One plain line: what I do and with what.
-  stack: 'Java, Spring Boot, PostgreSQL, C',
-  intro:
-    "I study computer science at ELTE in Budapest. My thesis is an online shop for my parents' sock stall at Dordoi Bazaar in Bishkek, with an assistant that can bargain but never sells below the owners' limit.",
-  // What I am doing now, newest first.
-  now: [
-    { role: 'Research Assistant', org: 'ELTE Faculty of Informatics', since: 'Sep 2026' },
-    { role: 'Co-Organizer', org: 'GDG Budapest', since: 'Sep 2026' },
-    { role: 'Teaching Assistant, Algorithms', org: 'ELTE', since: 'Feb 2026' },
+  // The letter at the top of the page. Plain sentences, the way I would write to someone.
+  greeting: 'Dear reader,',
+  letter: [
+    "I'm Nurmuhammed, Nur for short. I study computer science at ELTE in Budapest and I write mostly Java, with Python, C and TypeScript close behind.",
+    "My thesis is an online shop for my parents' sock stall at Dordoi Bazaar in Bishkek. Its assistant can bargain with customers, but a small piece of code decides the price, so it never sells below the owners' limit.",
+    "Right now I'm a research assistant at ELTE, I teach algorithms, and I help run GDG Budapest. I'm looking for a backend or systems internship or graduate role, in Hungary, the EU or remote.",
+    'I have enclosed the things I built, my CV and a photo. Thank you for reading.',
   ],
-  available: 'Open to backend and systems internships and graduate roles in Hungary, the EU or remote.',
+  ps: 'P.S. try to bargain with the shop below',
+  // Listed under the signature, the way a letter lists what came with it.
+  enclosed: ['I. Things I built', 'II. CV', 'III. A photo'],
 };
 
 
@@ -181,6 +181,16 @@ export type Job = {
   points: string[];
 };
 
+// The education block of the CV sheet.
+export const education = [
+  {
+    title: 'BSc Computer Science',
+    org: 'Eötvös Loránd University (ELTE), Budapest',
+    range: '2024 – 2027',
+    note: 'GPA 4.3 of 5. Stipendium Hungaricum scholar.',
+  },
+];
+
 export const path: Job[] = [
   {
     title: 'Research Assistant',
@@ -245,5 +255,5 @@ export const offScreen = ['chess, ~1600 FIDE', 'volleyball', 'long fantasy books
 
 export const contact = {
   heading: 'Write to me',
-  text: "I'm looking for backend and systems roles, internships or graduate positions, in Hungary, the EU or remote.",
+  text: "I'm looking for backend and systems roles, internships or graduate positions, in Hungary, the EU or remote. The envelope below is already addressed and stamped.",
 };

@@ -1,249 +1,209 @@
 ---
 import Title from './Title.astro';
-import { path } from '../data/site';
+import Note from './Note.astro';
+import { site, path, education } from '../data/site';
+// Enclosure II: the CV itself, typed on the same paper as the letter and held with a clip.
 ---
 
 <section id="experience" class="page">
-  <Title hand="so far" title="Where I work" />
+  <Title no="II" hand="so far" title="Where I work" />
 
-  <ol class="entries" data-timeline>
-    <li class="track" aria-hidden="true"><span class="fill"></span></li>
-    {
-      path.map((job, i) => (
-        <li class:list={['entry', 'reveal', { current: job.current }]} style={`--reveal-delay:${i * 60}ms`} data-entry>
-          <div class="when">
-            <span class="mark" aria-hidden="true" />
-            <span class="label">{job.range}</span>
-          </div>
-          <div class="body">
-            <h3>{job.title}</h3>
-            <p class="org">
-              {job.url ? (
-                <a href={job.url} target="_blank" rel="noopener">
-                  {job.org}
-                </a>
-              ) : (
-                job.org
+  <article class="cv paper reveal" aria-label="CV">
+    <svg class="clip" viewBox="0 0 30 92" aria-hidden="true">
+      <defs>
+        <linearGradient id="wire" x1="0" x2="1">
+          <stop offset="0" style="stop-color: #8d9197" />
+          <stop offset="0.45" style="stop-color: #e6e8ea" />
+          <stop offset="1" style="stop-color: #7c8086" />
+        </linearGradient>
+      </defs>
+      <path d="M9 78 V16 a6 6 0 0 1 12 0 V70 a10 10 0 0 1 -20 0 V22" fill="none" stroke="url(#wire)" stroke-width="2.4" stroke-linecap="round" />
+    </svg>
+
+    <header class="head">
+      <span class="label">Curriculum vitae</span>
+      <span class="who">{site.name}</span>
+      <span class="label">Page 1 of 1</span>
+    </header>
+
+    <h3 class="part label">Experience</h3>
+    <ol class="rows">
+      {
+        path.map((job, i) => (
+          <li class="row">
+            <p class="when">{job.range}</p>
+            <div class="what">
+              <h4>{job.title}</h4>
+              <p class="org">
+                {job.url ? (
+                  <a href={job.url} target="_blank" rel="noopener">
+                    {job.org}
+                  </a>
+                ) : (
+                  job.org
+                )}
+              </p>
+              <p class="summary" set:html={job.summary} />
+              {job.ladder && (
+                <ol class="ladder" aria-label="Roles, in order">
+                  {job.ladder.map((step, k, all) => (
+                    <li>
+                      <span class="step-role">{step.role}</span>
+                      {(k === all.length - 1 || all[k + 1].org !== step.org) && <span class="step-org">, {step.org}</span>}
+                    </li>
+                  ))}
+                </ol>
               )}
-            </p>
-            <p class="summary" set:html={job.summary} />
-            {job.ladder && (
-              <ol class="ladder" aria-label="Roles, in order">
-                {job.ladder.map((step) => (
-                  <li>
-                    <span class="step-role">{step.role}</span>
-                    <span class="step-org label">{step.org}</span>
-                  </li>
+              <ul class="points">
+                {job.points.map((p) => (
+                  <li set:html={p} />
                 ))}
-              </ol>
-            )}
-            <ul class="points">
-              {job.points.map((p) => (
-                <li set:html={p} />
-              ))}
-            </ul>
-          </div>
-        </li>
-      ))
-    }
-  </ol>
-</section>
-
-<script>
-  // The gold line draws down as you read, and lights each diamond it reaches.
-  const list = document.querySelector<HTMLElement>('[data-timeline]');
-  const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-entry]'));
-  if (list) {
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const r = list.getBoundingClientRect();
-      const reach = window.innerHeight * 0.62 - r.top;
-      const fill = Math.max(0, Math.min(r.height, reach));
-      list.style.setProperty('--fill', `${fill}px`);
-      entries.forEach((e) => e.classList.toggle('lit', e.offsetTop + 22 <= fill));
-    };
-    const on = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
+              </ul>
+              {i === 0 && (
+                <span class="aside">
+                  <Note text="ask me about the dogs" arrow="up-left" tilt={-4} />
+                </span>
+              )}
+            </div>
+          </li>
+        ))
       }
-    };
-    window.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
-    update();
-  }
-</script>
+    </ol>
+
+    <h3 class="part label">Education</h3>
+    <ol class="rows">
+      {
+        education.map((e) => (
+          <li class="row">
+            <p class="when">{e.range}</p>
+            <div class="what">
+              <h4>{e.title}</h4>
+              <p class="org">{e.org}</p>
+              <p class="summary">{e.note}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </article>
+</section>
 
 <style>
   #experience {
-    max-width: calc(940px + var(--gutter) * 2);
+    max-width: calc(1000px + var(--gutter) * 2);
   }
-  .entries {
-    --rail: calc(13rem + 20px);
-    position: relative;
+  .cv {
+    padding: clamp(58px, 6vw, 64px) clamp(22px, 6vw, 72px) clamp(24px, 4vw, 48px);
+    --tilt: 0.5deg;
+    transform: rotate(var(--tilt));
+  }
+  .clip {
+    position: absolute;
+    left: clamp(18px, 4vw, 44px);
+    top: -30px;
+    width: 26px;
+    transform: rotate(-6deg);
+    filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.25));
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .head .label {
+    color: var(--ink-muted);
+  }
+  .who {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.6vw, 28px);
+  }
+
+  .part {
+    margin: 30px 0 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(36, 32, 26, 0.2);
+    color: var(--ink-gold);
+  }
+  .rows {
     list-style: none;
-    border-top: 1px solid var(--border-strong);
   }
-  .track {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: var(--rail);
-    width: 1px;
-    background: var(--border);
-  }
-  .fill {
-    position: absolute;
-    inset: 0 0 auto;
-    height: var(--fill, 0px);
-    background: linear-gradient(to bottom, var(--accent-line), var(--accent));
-  }
-  .fill::after {
-    content: '';
-    position: absolute;
-    left: -2px;
-    bottom: -3px;
-    width: 5px;
-    height: 5px;
-    background: var(--accent-bright);
-    transform: rotate(45deg);
-    box-shadow: 0 0 12px 2px var(--glow);
-  }
-  @media (max-width: 760px) {
-    .entries {
-      --rail: 4px;
-    }
-  }
-  .entry {
-    position: relative;
+  .row {
     display: grid;
-    grid-template-columns: 13rem minmax(0, 1fr);
-    gap: 10px 40px;
-    padding: clamp(30px, 4vw, 44px) 0;
-    border-bottom: 1px solid var(--border);
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 4px 36px;
+    padding: 22px 0;
+    border-bottom: 1px dotted rgba(36, 32, 26, 0.25);
   }
-  @media (max-width: 760px) {
-    .entry {
+  .row:last-child {
+    border-bottom: 0;
+  }
+  @media (max-width: 700px) {
+    .row {
       grid-template-columns: 1fr;
-      padding-left: 30px;
     }
   }
   .when {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    align-self: start;
-    padding-top: 12px;
+    margin: 0;
+    padding-top: 6px;
+    color: var(--ink-muted);
+    font-size: var(--fz-sm);
+    font-variant-numeric: oldstyle-nums;
+    white-space: nowrap;
   }
-  /* The diamond sits on the rail: outlined until the gold line reaches it. */
-  .mark {
-    position: absolute;
-    left: calc(var(--rail) - 5px);
-    top: calc(clamp(30px, 4vw, 44px) + 14px);
-    z-index: 1;
-    width: 11px;
-    height: 11px;
-    border: 1px solid var(--accent);
-    background: var(--bg);
-    transform: rotate(45deg) scale(0.85);
-    transition: background-color 0.5s ease, transform 0.5s var(--ease), box-shadow 0.5s ease;
+  .what {
+    position: relative;
   }
-  .lit .mark {
-    background: var(--accent);
-    transform: rotate(45deg) scale(1);
-    box-shadow: 0 0 0 5px var(--accent-tint);
-  }
-  .current .when .label {
-    color: var(--accent);
-  }
-
-  h3 {
-    font-size: clamp(28px, 3.2vw, 36px);
+  h4 {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.6vw, 30px);
+    font-weight: 400;
     line-height: 1.15;
   }
   .org {
-    margin: 6px 0 14px;
-    color: var(--accent);
+    margin: 2px 0 10px;
+    color: var(--ink-gold);
     font-style: italic;
   }
   .org a:hover {
-    color: var(--accent-bright);
+    color: var(--ink-brown);
   }
   .summary {
-    margin: 0 0 18px;
-    color: var(--text-strong);
+    margin: 0 0 10px;
   }
 
-  /* Roles inside one organization, joined by a gold line. */
+  /* Roles inside one organization, in order. */
   .ladder {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-    list-style: none;
-    margin: 6px 0 24px;
-  }
-  .ladder li {
-    position: relative;
     display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 22px 14px 0 0;
-  }
-  .ladder li::before {
-    content: '';
-    position: absolute;
-    top: 4px;
-    left: 0;
-    z-index: 1;
-    width: 9px;
-    height: 9px;
-    border: 1px solid var(--accent);
-    background: var(--bg);
-    transform: rotate(45deg);
-  }
-  .ladder li:last-child::before {
-    background: var(--accent);
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 0;
+    list-style: none;
+    margin: 4px 0 12px;
+    font-size: var(--fz-sm);
   }
   .ladder li:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 9px;
-    left: 15px;
-    right: 4px;
-    height: 1px;
-    background: linear-gradient(to right, var(--accent-line), var(--accent));
+    content: '→';
+    margin: 0 10px;
+    color: var(--ink-gold);
   }
   .step-role {
-    color: var(--text-strong);
-    font-size: var(--fz-md);
-    line-height: 1.3;
+    color: var(--ink-soft);
   }
   .ladder li:last-child .step-role {
-    color: var(--heading);
+    color: var(--ink);
     font-weight: 600;
   }
   .step-org {
+    color: var(--ink-muted);
     font-size: var(--fz-xs);
-    letter-spacing: 0.1em;
-  }
-  @media (max-width: 600px) {
-    .ladder {
-      grid-auto-flow: row;
-      gap: 16px;
-    }
-    .ladder li {
-      padding: 0 0 0 26px;
-    }
-    .ladder li:not(:last-child)::after {
-      top: 17px;
-      left: 4px;
-      right: auto;
-      bottom: -14px;
-      width: 1px;
-      height: auto;
-      background: linear-gradient(to bottom, var(--accent-line), var(--accent));
-    }
+    font-style: italic;
   }
 
   .points {
@@ -251,17 +211,31 @@ import { path } from '../data/site';
   }
   .points li {
     position: relative;
-    padding-left: 22px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
+    padding-left: 20px;
   }
   .points li::before {
     content: '';
     position: absolute;
     left: 2px;
-    top: 0.68em;
+    top: 0.7em;
     width: 5px;
     height: 5px;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--ink-gold);
     transform: rotate(45deg);
+  }
+
+  /* A note in brown ink, under the lines it is about. */
+  .aside {
+    display: block;
+    margin: 6px 0 0 160px;
+  }
+  .aside :global(.note) {
+    color: var(--ink-brown);
+  }
+  @media (max-width: 700px) {
+    .aside {
+      margin-left: 40px;
+    }
   }
 </style>
